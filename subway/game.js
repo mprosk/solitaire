@@ -403,9 +403,11 @@
       if (!ok) return;
       // A deal that hit a dead end (alert off) is a loss at its best dead-end score.
       const outcome = deadEndScore === null ? "forfeit" : "loss";
-      void submitDealOutcome(outcome, Math.max(score(), deadEndScore ?? 0)).finally(() =>
-        startNewGame(),
-      );
+      // Deal right away: the result is captured up front and goes out in the background.
+      // Waiting on the network here left the tap looking ignored, and a second tap's
+      // deal was then thrown away when the first one finally landed.
+      void submitDealOutcome(outcome, Math.max(score(), deadEndScore ?? 0));
+      startNewGame();
       return;
     }
     startNewGame();
