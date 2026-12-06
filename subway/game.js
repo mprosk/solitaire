@@ -55,6 +55,7 @@
     keepPlaying: document.querySelector("#keep-playing"),
     boardNewGame: document.querySelector("#board-new-game"),
     undo: document.querySelector("#undo"),
+    hint: document.querySelector("#hint"),
     resultLoginPrompt: document.querySelector("#result-login-prompt"),
     resultLogin: document.querySelector("#result-login"),
     resultLeaderboard: document.querySelector("#result-leaderboard"),
@@ -723,15 +724,63 @@
   }
 
   function render() {
+    clearMenuHint();
     elements.score.textContent = String(score());
     elements.boardNewGame.hidden = !state.gameOver;
     elements.status.textContent = transientStatus ?? defaultStatus();
     elements.undo.disabled = history.length === 0;
+    elements.hint.disabled = Boolean(state.gameOver);
     renderDeck();
     renderRow();
     // The slide-in plays once, on the render right after the pick-up.
     justDealtId = null;
     persistGame();
+  }
+
+  /** A legal move for the menu Hint, with getters for the elements to outline; null if none. */
+  function findHint() {
+    const cardButton = (index) => elements.row.querySelector(`[data-index="${index}"]`);
+    const [play] = legalPlays();
+    if (play) {
+      const cards = play.discard.map((index) => shortName(state.row[index])).join(" ");
+      let message = `discard the pair ${cards}.`;
+      if (play.kind === "four") message = `discard all four: ${cards}.`;
+      if (play.kind === "between") {
+        const [left, right] = play.ends.map((index) => shortName(state.row[index]));
+        message = `discard ${cards} from between the ${left} and the ${right}.`;
+      }
+      return {
+        message,
+        from: () => play.discard.map(cardButton),
+        to: () => (play.ends ?? []).map(cardButton),
+      };
+    }
+    if (state.stock.length) return { message: "pick up another card.", from: () => [elements.stock] };
+    return null;
+  }
+
+  /** Menu "Hint": outline one legal move in gold. Any legal move will do, not the best one. */
+  function showMenuHint() {
+    closeMenu();
+    if (state.gameOver) return;
+    // Start the hinted move from scratch: drop any half-picked move.
+    selected = [];
+    const found = findHint();
+    if (!found) {
+      setStatus("No moves left.");
+      return;
+    }
+    setStatus(`Hint: ${found.message}`);
+    const from = found.from().filter(Boolean);
+    from.forEach((element) => element.classList.add("hint-from"));
+    (found.to?.() ?? []).forEach((element) => element?.classList.add("hint-to"));
+    from[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function clearMenuHint() {
+    document.querySelectorAll(".hint-from, .hint-to").forEach((element) => {
+      element.classList.remove("hint-from", "hint-to");
+    });
   }
 
   function setStatus(message) {
@@ -823,6 +872,7 @@
   elements.menuBackdrop.addEventListener("click", closeMenu);
   document.querySelector("#new-game").addEventListener("click", requestNewGame);
   document.querySelector("#restart-game").addEventListener("click", requestRestart);
+  document.querySelector("#hint").addEventListener("click", showMenuHint);
   document.querySelector("#undo").addEventListener("click", undo);
   document.querySelector("#show-rules").addEventListener("click", () => {
     closeMenu();

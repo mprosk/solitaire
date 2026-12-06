@@ -67,6 +67,7 @@
     keepPlaying: document.querySelector("#keep-playing"),
     boardNewGame: document.querySelector("#board-new-game"),
     undo: document.querySelector("#undo"),
+    hint: document.querySelector("#hint"),
     resultLoginPrompt: document.querySelector("#result-login-prompt"),
     resultLogin: document.querySelector("#result-login"),
     resultLeaderboard: document.querySelector("#result-leaderboard"),
@@ -728,6 +729,9 @@
   /** @param {number} id @param {{ found: boolean, move: object | null }} result */
   function finishSearch(id, result) {
     if (id !== searchId || !state || state.gameOver) return;
+    // A menu Hint shown while the search ran is out of date now (its outline goes on
+    // the next render), so don't leave its text behind.
+    if (transientStatus?.startsWith("Hint:")) transientStatus = null;
     if (!result.found) {
       // Alert off: no telling. Play goes on (and undo) until they choose New game.
       if (!options.alertOnGameOver) {
@@ -860,6 +864,7 @@
       elements.status.append(" ", showMe);
     }
     elements.undo.disabled = history.length === 0;
+    elements.hint.disabled = Boolean(state.gameOver);
     renderStock();
     renderFoundations();
     renderCross();
@@ -888,6 +893,98 @@
     document.querySelectorAll(".hint-from, .hint-to").forEach((element) => {
       element.classList.remove("hint-from", "hint-to");
     });
+  }
+
+  /** A legal move for the menu Hint, with getters for the elements to outline; null if none. */
+  function findHint() {
+    const describe = (move) => {
+      const card = topOf(sourcePile(move.from));
+      const target = move.to.type === "cross" ? topOf(state.cross[move.to.index]) : null;
+      let where = "up on its pile";
+      if (move.to.type === "cross") where = target ? `onto the ${target.label}` : "into the empty spot";
+      return {
+        message: `move the ${card.label} ${where}.`,
+        from: () => [spotElement(move.from)],
+        to: () => [spotElement(move.to)],
+      };
+    };
+    // Following hints shouldn't go in circles: pass over moves back to an earlier position.
+    const seen = new Set(history.map((past) => JSON.stringify(past)));
+    const pileIn = (position, spot) => {
+      if (spot.type === "waste") return position.waste;
+      return spot.type === "cross" ? position.cross[spot.index] : position.foundations[spot.index];
+    };
+    const goesBack = (move) => {
+      const next = clone(state);
+      pileIn(next, move.to).push(pileIn(next, move.from).pop());
+      return seen.has(JSON.stringify(next));
+    };
+    // The end-of-game search found a move toward a score: show it, unless it only goes
+    // back (its first step from one position can be undoing the last one).
+    if (hint?.move && !goesBack(hint.move)) return describe(hint.move);
+
+    const sources = [
+      { type: "waste" },
+      ...state.cross.map((_, index) => ({ type: "cross", index })),
+    ].filter((source) => sourcePile(source).length);
+    // Up piles first, then the cross (a stack's last card never moves into a hole).
+    for (const source of sources) {
+      const to = { type: "foundation", index: topOf(sourcePile(source)).suit };
+      if (!moveRefusal(source, to) && !goesBack({ from: source, to })) {
+        return describe({ from: source, to });
+      }
+    }
+    const crossMoves = sources.flatMap((source) => {
+      const lastCard = source.type === "cross" && sourcePile(source).length === 1;
+      return state.cross
+        .map((pile, index) => ({ pile, spot: { type: "cross", index } }))
+        .filter(({ pile }) => pile.length || !lastCard)
+        .filter(({ spot }) => !moveRefusal(source, spot))
+        .map(({ spot }) => ({ from: source, to: spot }));
+    });
+    // A move off a stack helps when it uncovers a card that can go up, or empties a spot
+    // for the deck to fill; any other move between stacks just shuffles them.
+    const helps = (move) => {
+      if (move.from.type === "waste") return true;
+      const pile = sourcePile(move.from);
+      const uncovered = pile[pile.length - 2];
+      if (!uncovered) return state.stock.length > 0 || state.waste.length > 0;
+      return canJoinFoundation(uncovered, uncovered.suit);
+    };
+    const fresh = crossMoves.filter((move) => !goesBack(move));
+    // Any real move beats turning the deck, which is nearly always possible.
+    const best = fresh.find(helps) ?? fresh[0];
+    if (best) return describe(best);
+    if (state.stock.length) return { message: "turn a card from the deck.", from: () => [elements.stock] };
+    // Last resorts: an up-pile card back down onto the cross (the search's own way out
+    // of a tight spot), then the search's move even if it goes back.
+    const lowering = state.foundations
+      .map((_, index) => ({ type: "foundation", index }))
+      .filter((source) => sourcePile(source).length)
+      .flatMap((source) =>
+        state.cross
+          .map((_, index) => ({ from: source, to: { type: "cross", index } }))
+          .filter((move) => state.cross[move.to.index].length && !moveRefusal(move.from, move.to)),
+      );
+    const move =
+      lowering.find((option) => !goesBack(option)) ?? hint?.move ?? crossMoves[0];
+    return move ? describe(move) : null;
+  }
+
+  /** Menu "Hint": outline one legal move in gold. Any legal move will do, not the best one. */
+  function showMenuHint() {
+    closeMenu();
+    if (state.gameOver) return;
+    const found = findHint();
+    if (!found) {
+      setStatus("No moves left.");
+      return;
+    }
+    setStatus(`Hint: ${found.message}`);
+    const from = found.from().filter(Boolean);
+    from.forEach((element) => element.classList.add("hint-from"));
+    (found.to?.() ?? []).forEach((element) => element?.classList.add("hint-to"));
+    from[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   function setStatus(message) {
@@ -1266,6 +1363,7 @@
   elements.menuBackdrop.addEventListener("click", closeMenu);
   document.querySelector("#new-game").addEventListener("click", requestNewGame);
   document.querySelector("#restart-game").addEventListener("click", requestRestart);
+  document.querySelector("#hint").addEventListener("click", showMenuHint);
   document.querySelector("#undo").addEventListener("click", undo);
   document.querySelector("#show-rules").addEventListener("click", () => {
     closeMenu();

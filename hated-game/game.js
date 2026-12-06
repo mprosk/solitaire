@@ -56,6 +56,7 @@
     keepPlaying: document.querySelector("#keep-playing"),
     boardNewGame: document.querySelector("#board-new-game"),
     undo: document.querySelector("#undo"),
+    hint: document.querySelector("#hint"),
     resultLoginPrompt: document.querySelector("#result-login-prompt"),
     resultLogin: document.querySelector("#result-login"),
     resultLeaderboard: document.querySelector("#result-leaderboard"),
@@ -730,6 +731,7 @@
   }
 
   function render() {
+    clearMenuHint();
     const currentScore = score();
     elements.score.textContent = String(currentScore);
     elements.boardNewGame.hidden = !(state.gameOver || state.winDeclared);
@@ -739,11 +741,159 @@
         : "No scoring moves remain."
       : transientStatus;
     elements.undo.disabled = history.length === 0;
+    elements.hint.disabled = Boolean(state.gameOver);
     renderStock();
     renderFoundations();
     renderTableau();
     renderReserve();
     persistGame();
+  }
+
+  /** A legal move for the menu Hint, with getters for the elements to outline; null if none. */
+  function findHint() {
+    const tableau = state.tableau;
+    const top = (pile) => pile[pile.length - 1];
+    const foundation = (suit) => elements.foundations.querySelector(`[data-foundation="${suit}"]`);
+    const pileButton = (index) => elements.tableau.querySelector(`[data-tableau="${index}"]`);
+    const endCard = (index) => pileButton(index)?.lastElementChild;
+    const goUp = (card, from) => ({
+      message: `put the ${card.label} up.`,
+      from: () => [from()],
+      to: () => [foundation(card.suit)],
+    });
+
+    const reserveCard = top(state.reserve);
+    if (reserveCard && canJoinFoundation(reserveCard, reserveCard.suit)) {
+      return goUp(reserveCard, () => elements.reserve);
+    }
+    for (let index = 0; index < tableau.length; index += 1) {
+      const card = top(tableau[index]);
+      if (card && canJoinFoundation(card, card.suit)) return goUp(card, () => endCard(index));
+    }
+    const wasteCard = top(state.waste);
+    if (wasteCard) {
+      if (canJoinFoundation(wasteCard, wasteCard.suit)) return goUp(wasteCard, () => elements.waste);
+      const empty = tableau.findIndex((pile) => !pile.length);
+      if (empty !== -1) {
+        return {
+          message: `fill the empty stack with the ${wasteCard.label}.`,
+          from: () => [elements.waste],
+          to: () => [pileButton(empty)],
+        };
+      }
+      const join = tableau.findIndex((pile) => pile.length && canJoinTableau(wasteCard, top(pile)));
+      if (join !== -1) {
+        return {
+          message: `move the ${wasteCard.label} onto the ${top(tableau[join]).label}.`,
+          from: () => [elements.waste],
+          to: () => [endCard(join)],
+        };
+      }
+    }
+
+    // Stack moves: a whole stack, or an end card into an empty stack or onto another.
+    // Rank 1 makes progress, rank 2 only frees or fills a stack, rank 3 only shuffles.
+    const stackMoves = [];
+    for (let from = 0; from < tableau.length; from += 1) {
+      const source = tableau[from];
+      if (!source.length) continue;
+      for (let to = 0; to < tableau.length; to += 1) {
+        const destination = tableau[to];
+        if (from === to) continue;
+        if (!destination.length) {
+          if (source.length > 1) {
+            stackMoves.push({
+              rank: 2,
+              from,
+              to,
+              whole: false,
+              message: `drag the ${top(source).label} into the empty stack.`,
+            });
+          }
+          continue;
+        }
+        if (canJoinTableau(source[0], top(destination))) {
+          stackMoves.push({
+            rank: source.length > 1 ? 1 : 2,
+            from,
+            to,
+            whole: true,
+            message:
+              source.length > 1
+                ? `move the stack starting with the ${source[0].label} onto the ${top(destination).label}.`
+                : `move the ${source[0].label} onto the ${top(destination).label}.`,
+          });
+        } else if (source.length > 1 && canJoinTableau(top(source), top(destination))) {
+          const uncovered = source[source.length - 2];
+          stackMoves.push({
+            rank: canJoinFoundation(uncovered, uncovered.suit) ? 1 : 3,
+            from,
+            to,
+            whole: false,
+            message: `drag the ${top(source).label} onto the ${top(destination).label}.`,
+          });
+        }
+      }
+    }
+    // Following hints shouldn't go in circles: pass over moves back to an earlier position.
+    const seen = new Set(history.map((past) => JSON.stringify(past)));
+    const goesBack = (move) => {
+      const next = clone(state);
+      const moving = move.whole ? next.tableau[move.from].splice(0) : [next.tableau[move.from].pop()];
+      next.tableau[move.to].push(...moving);
+      return seen.has(JSON.stringify(next));
+    };
+    const asHint = (move) => ({
+      message: move.message,
+      from: () => [move.whole ? pileButton(move.from) : endCard(move.from)],
+      to: () => [tableau[move.to].length ? endCard(move.to) : pileButton(move.to)],
+    });
+    // Any real move beats turning the deck, which is nearly always possible.
+    const fresh = stackMoves.filter((move) => !goesBack(move)).sort((a, b) => a.rank - b.rank);
+    if (fresh[0]) return asHint(fresh[0]);
+    if (state.stock.length) return { message: "turn a card from the deck.", from: () => [elements.stock] };
+    // Last resorts: an up-pile card back down onto a stack, then a move back.
+    for (let suit = 0; suit < state.foundations.length; suit += 1) {
+      const card = top(state.foundations[suit]);
+      if (!card) continue;
+      const to = tableau.findIndex((pile, index) => {
+        if (!pile.length || !canJoinTableau(card, top(pile))) return false;
+        const next = clone(state);
+        next.tableau[index].push(next.foundations[suit].pop());
+        return !seen.has(JSON.stringify(next));
+      });
+      if (to === -1) continue;
+      return {
+        message: `move the ${card.label} back down onto the ${top(tableau[to]).label}.`,
+        from: () => [foundation(suit)],
+        to: () => [endCard(to)],
+      };
+    }
+    return stackMoves[0] ? asHint(stackMoves[0]) : null;
+  }
+
+  /** Menu "Hint": outline one legal move in gold. Any legal move will do, not the best one. */
+  function showMenuHint() {
+    closeMenu();
+    if (state.gameOver) return;
+    // Start the hinted move from scratch: drop any half-picked move.
+    selection = null;
+    const found = findHint();
+    if (!found) {
+      setStatus("No moves left.");
+      return;
+    }
+    setStatus(`Hint: ${found.message}`);
+    const from = found.from().filter(Boolean);
+    from.forEach((element) => element.classList.add("hint-from"));
+    (found.to?.() ?? []).forEach((element) => element?.classList.add("hint-to"));
+    from[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function clearMenuHint() {
+    document.querySelectorAll(".hint-from, .hint-to").forEach((element) => {
+      element.classList.remove("hint-from", "hint-to");
+    });
   }
 
   function setStatus(message) {
@@ -1598,6 +1748,7 @@
   elements.menuBackdrop.addEventListener("click", closeMenu);
   document.querySelector("#new-game").addEventListener("click", requestNewGame);
   document.querySelector("#restart-game").addEventListener("click", requestRestart);
+  document.querySelector("#hint").addEventListener("click", showMenuHint);
   document.querySelector("#undo").addEventListener("click", undo);
   document.querySelector("#show-rules").addEventListener("click", () => {
     closeMenu();

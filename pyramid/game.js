@@ -77,6 +77,7 @@
     keepPlaying: document.querySelector("#keep-playing"),
     boardNewGame: document.querySelector("#board-new-game"),
     undo: document.querySelector("#undo"),
+    hint: document.querySelector("#hint"),
     resultLoginPrompt: document.querySelector("#result-login-prompt"),
     resultLogin: document.querySelector("#result-login"),
     resultLeaderboard: document.querySelector("#result-leaderboard"),
@@ -811,14 +812,97 @@
   }
 
   function render() {
+    clearMenuHint();
     if (selected !== null && !(cardAt(selected) && isPlayable(selected))) selected = null;
     elements.score.textContent = String(score());
     elements.boardNewGame.hidden = !state.gameOver;
     elements.status.textContent = transientStatus ?? defaultStatus();
     elements.undo.disabled = history.length === 0;
+    elements.hint.disabled = Boolean(state.gameOver);
     renderDeck();
     renderPyramid();
     persistGame();
+  }
+
+  /** A legal move for the menu Hint, with getters for the elements to outline; null if none. */
+  function findHint() {
+    const spot = (ref) =>
+      ref === "waste"
+        ? elements.waste.querySelector(".is-top")
+        : elements.pyramid.querySelector(`[data-cell="${ref}"]`);
+    const cardOf = (ref) => (ref === "waste" ? wasteTop() : state.pyramid[ref]);
+    const alone = (ref) => ({
+      message: `remove the ${cardOf(ref).label} on its own.`,
+      from: () => [spot(ref)],
+    });
+    const pair = (a, b) => ({
+      message: `pair the ${cardOf(a).label} with the ${cardOf(b).label} to make 13.`,
+      from: () => [spot(a), spot(b)],
+    });
+    const exposed = state.pyramid
+      .map((_, index) => index)
+      .filter((index) => state.pyramid[index] && isExposed(index));
+    const king = exposed.find((index) => state.pyramid[index].rank === KING);
+    if (king !== undefined) return alone(king);
+    for (const a of exposed) {
+      const b = exposed.find(
+        (other) =>
+          other > a && cardValue(state.pyramid[a]) + cardValue(state.pyramid[other]) === TARGET,
+      );
+      if (b !== undefined) return pair(a, b);
+    }
+    for (let index = 0; index < state.pyramid.length; index += 1) {
+      const cover = soleCover(index);
+      if (
+        cover !== -1 &&
+        cardValue(state.pyramid[index]) + cardValue(state.pyramid[cover]) === TARGET
+      ) {
+        return pair(cover, index);
+      }
+    }
+    const wasteCard = wasteTop();
+    if (wasteCard) {
+      if (wasteCard.rank === KING) return alone("waste");
+      const partner = exposed.find(
+        (index) => cardValue(state.pyramid[index]) + cardValue(wasteCard) === TARGET,
+      );
+      if (partner !== undefined) return pair("waste", partner);
+    }
+    const values = exposed.map((index) => cardValue(state.pyramid[index]));
+    const deckHelps = deckHasPlayableCard(
+      (card) => Boolean(card) && (card.rank === KING || values.includes(TARGET - cardValue(card))),
+    );
+    if (deckHelps) {
+      return {
+        message: state.stock.length ? "turn cards from the deck." : "turn the deck over.",
+        from: () => [elements.stock],
+      };
+    }
+    return null;
+  }
+
+  /** Menu "Hint": outline one legal move in gold. Any legal move will do, not the best one. */
+  function showMenuHint() {
+    closeMenu();
+    if (state.gameOver) return;
+    // Start the hinted move from scratch: drop any half-picked move.
+    selected = null;
+    const found = findHint();
+    if (!found) {
+      setStatus("No moves left.");
+      return;
+    }
+    setStatus(`Hint: ${found.message}`);
+    const from = found.from().filter(Boolean);
+    from.forEach((element) => element.classList.add("hint-from"));
+    (found.to?.() ?? []).forEach((element) => element?.classList.add("hint-to"));
+    from[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function clearMenuHint() {
+    document.querySelectorAll(".hint-from, .hint-to").forEach((element) => {
+      element.classList.remove("hint-from", "hint-to");
+    });
   }
 
   function setStatus(message) {
@@ -1096,6 +1180,7 @@
   elements.menuBackdrop.addEventListener("click", closeMenu);
   document.querySelector("#new-game").addEventListener("click", requestNewGame);
   document.querySelector("#restart-game").addEventListener("click", requestRestart);
+  document.querySelector("#hint").addEventListener("click", showMenuHint);
   document.querySelector("#undo").addEventListener("click", undo);
   document.querySelector("#show-rules").addEventListener("click", () => {
     closeMenu();

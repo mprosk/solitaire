@@ -66,6 +66,7 @@
     keepPlaying: document.querySelector("#keep-playing"),
     boardNewGame: document.querySelector("#board-new-game"),
     undo: document.querySelector("#undo"),
+    hint: document.querySelector("#hint"),
     resultLoginPrompt: document.querySelector("#result-login-prompt"),
     resultLogin: document.querySelector("#result-login"),
     resultLeaderboard: document.querySelector("#result-leaderboard"),
@@ -910,16 +911,91 @@
   }
 
   function render() {
+    clearMenuHint();
     elements.score.textContent = String(score());
     elements.boardNewGame.hidden = !state.gameOver;
     elements.status.textContent = transientStatus ?? defaultStatus();
     elements.undo.disabled = history.length === 0;
+    elements.hint.disabled = Boolean(state.gameOver);
     renderFoundations();
     renderCheats();
     renderTableau();
     // The flip plays once, on the render right after the card turns up.
     justFlippedId = null;
     persistGame();
+  }
+
+  /** A legal move for the menu Hint, with getters for the elements to outline; null if none. */
+  function findHint() {
+    const cardButton = (columnIndex, index) =>
+      elements.tableau.querySelector(
+        `.column-card[data-column="${columnIndex}"][data-index="${index}"]`,
+      );
+    // The first move for a card is the one tapping it makes.
+    const [move] = allMoves();
+    if (move) {
+      const card = state.columns[move.from].up[move.index];
+      const from = () => [cardButton(move.from, move.index)];
+      if (move.kind === "up") {
+        return {
+          message: `put the ${shortName(card)} up on its foundation.`,
+          from,
+          to: () => [elements.foundations.querySelector(`[data-foundation="${card.suit}"]`)],
+        };
+      }
+      if (move.kind === "build") {
+        const target = state.columns[move.to];
+        return {
+          message: `move the ${shortName(card)} onto the ${shortName(bottomCard(target))}.`,
+          from,
+          to: () => [cardButton(move.to, target.up.length - 1)],
+        };
+      }
+      return {
+        message: `move the ${shortName(card)} into the empty column.`,
+        from,
+        to: () => [elements.tableau.querySelector(`.column[data-column="${move.to}"] .empty-column`)],
+      };
+    }
+    if (!canCheat()) return null;
+    if (!cheatOpen()) {
+      return {
+        message: "no moves left. Tap Cheats to move a King to a new column.",
+        from: () => [elements.cheats],
+      };
+    }
+    const columnIndex = state.columns.findIndex((column) =>
+      column.up.some((_, index) => kingCanLeave(column, index)),
+    );
+    const column = state.columns[columnIndex];
+    const index = column.up.findIndex((_, spot) => kingCanLeave(column, spot));
+    return {
+      message: `move the ${shortName(column.up[index])} to the new column.`,
+      from: () => [cardButton(columnIndex, index)],
+      to: () => [elements.tableau.querySelector("[data-new-column] .empty-column")],
+    };
+  }
+
+  /** Menu "Hint": outline one legal move in gold. Any legal move will do, not the best one. */
+  function showMenuHint() {
+    closeMenu();
+    if (state.gameOver) return;
+    const found = findHint();
+    if (!found) {
+      setStatus("No moves left.");
+      return;
+    }
+    setStatus(`Hint: ${found.message}`);
+    const from = found.from().filter(Boolean);
+    from.forEach((element) => element.classList.add("hint-from"));
+    (found.to?.() ?? []).forEach((element) => element?.classList.add("hint-to"));
+    from[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function clearMenuHint() {
+    document.querySelectorAll(".hint-from, .hint-to").forEach((element) => {
+      element.classList.remove("hint-from", "hint-to");
+    });
   }
 
   function setStatus(message) {
@@ -1219,6 +1295,7 @@
   elements.menuBackdrop.addEventListener("click", closeMenu);
   document.querySelector("#new-game").addEventListener("click", requestNewGame);
   document.querySelector("#restart-game").addEventListener("click", requestRestart);
+  document.querySelector("#hint").addEventListener("click", showMenuHint);
   document.querySelector("#undo").addEventListener("click", undo);
   document.querySelector("#show-rules").addEventListener("click", () => {
     closeMenu();

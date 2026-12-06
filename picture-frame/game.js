@@ -72,6 +72,7 @@
     keepPlaying: document.querySelector("#keep-playing"),
     boardNewGame: document.querySelector("#board-new-game"),
     undo: document.querySelector("#undo"),
+    hint: document.querySelector("#hint"),
     resultLoginPrompt: document.querySelector("#result-login-prompt"),
     resultLogin: document.querySelector("#result-login"),
     resultLeaderboard: document.querySelector("#result-leaderboard"),
@@ -814,14 +815,79 @@
   }
 
   function render() {
+    clearMenuHint();
     elements.score.textContent = String(score());
     elements.boardNewGame.hidden = !state.gameOver;
     elements.status.textContent = transientStatus ?? defaultStatus();
     elements.undo.disabled = history.length === 0;
+    elements.hint.disabled = Boolean(state.gameOver);
     elements.board.classList.toggle("is-clearing", !state.gameOver && canClear());
     renderDeck();
     renderGrid();
     persistGame();
+  }
+
+  /** A legal move for the menu Hint, with getters for the elements to outline; null if none. */
+  function findHint() {
+    const cell = (index) => elements.grid.querySelector(`[data-cell="${index}"]`);
+    if (state.revealed) {
+      const target = suggestedCell();
+      if (target === -1) return null;
+      return {
+        message: `place the ${state.revealed.label} here.`,
+        from: () => [elements.waste],
+        to: () => [cell(target)],
+      };
+    }
+    if (canClear()) {
+      const numbers = state.grid
+        .map((card, index) => ({ card, index }))
+        .filter(({ card }) => card && !isFace(card));
+      const ten = numbers.find(({ card }) => cardValue(card) === 10);
+      if (ten) {
+        return { message: `clear the ${ten.card.label} on its own.`, from: () => [cell(ten.index)] };
+      }
+      for (const first of numbers) {
+        const second = numbers.find(
+          (other) =>
+            other.index > first.index && cardValue(first.card) + cardValue(other.card) === 10,
+        );
+        if (second) {
+          return {
+            message: `clear the ${RANKS[first.card.rank]} and the ${RANKS[second.card.rank]}, which add up to 10.`,
+            from: () => [cell(first.index), cell(second.index)],
+          };
+        }
+      }
+    }
+    if (state.stock.length && hasEmptyCell()) {
+      return { message: "deal the next card.", from: () => [elements.stock] };
+    }
+    return null;
+  }
+
+  /** Menu "Hint": outline one legal move in gold. Any legal move will do, not the best one. */
+  function showMenuHint() {
+    closeMenu();
+    if (state.gameOver) return;
+    // Start the hinted move from scratch: drop any half-picked move.
+    selectedCell = null;
+    const found = findHint();
+    if (!found) {
+      setStatus("No moves left.");
+      return;
+    }
+    setStatus(`Hint: ${found.message}`);
+    const from = found.from().filter(Boolean);
+    from.forEach((element) => element.classList.add("hint-from"));
+    (found.to?.() ?? []).forEach((element) => element?.classList.add("hint-to"));
+    from[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function clearMenuHint() {
+    document.querySelectorAll(".hint-from, .hint-to").forEach((element) => {
+      element.classList.remove("hint-from", "hint-to");
+    });
   }
 
   function setStatus(message) {
@@ -1037,6 +1103,7 @@
   elements.menuBackdrop.addEventListener("click", closeMenu);
   document.querySelector("#new-game").addEventListener("click", requestNewGame);
   document.querySelector("#restart-game").addEventListener("click", requestRestart);
+  document.querySelector("#hint").addEventListener("click", showMenuHint);
   document.querySelector("#undo").addEventListener("click", undo);
   document.querySelector("#show-rules").addEventListener("click", () => {
     closeMenu();

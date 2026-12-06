@@ -870,3 +870,34 @@ dialog::backdrop {
   outline: 4px solid var(--gold);
   outline-offset: 2px;
 }
+
+/* Hint (menu): the card to move and where it goes. */
+.hint-from,
+.hint-to {
+  outline: 4px solid var(--gold);
+  outline-offset: 2px;
+  animation: hint-pulse 0.85s ease-in-out 3;
+}
+
+.hint-to {
+  outline-style: dashed;
+}
+
+@keyframes hint-pulse {
+  50% {
+    outline-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-from,
+  .hint-to {
+    animation: none;
+  }
+}
+
+/* Lift hinted cards so the rows around them don't cover the outline. A covered card and
+   its cover are both lifted, so the cover still sits on top. */
+.pyramid > .pyramid-cell.hint-from {
+  z-index: 1;
+}

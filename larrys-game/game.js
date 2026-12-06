@@ -55,6 +55,7 @@
     keepPlaying: document.querySelector("#keep-playing"),
     boardNewGame: document.querySelector("#board-new-game"),
     undo: document.querySelector("#undo"),
+    hint: document.querySelector("#hint"),
     resultLoginPrompt: document.querySelector("#result-login-prompt"),
     resultLogin: document.querySelector("#result-login"),
     resultLeaderboard: document.querySelector("#result-leaderboard"),
@@ -660,6 +661,7 @@
   }
 
   function render() {
+    clearMenuHint();
     elements.score.textContent = String(score());
     elements.boardNewGame.hidden = !state.gameOver;
     elements.status.textContent = state.gameOver
@@ -668,10 +670,75 @@
         : "No legal moves remain."
       : transientStatus;
     elements.undo.disabled = history.length === 0;
+    elements.hint.disabled = Boolean(state.gameOver);
     renderDeck();
     renderPiles();
     renderColumns();
     persistGame();
+  }
+
+  /** A legal move for the menu Hint, with getters for the elements to outline; null if none. */
+  function findHint() {
+    const pileButton = (index) => elements.piles.querySelector(`[data-pile="${index}"]`);
+    const columnElement = (index) =>
+      elements.columns.querySelector(`.suit-column[data-column="${index}"]`);
+    for (let index = 0; index < state.piles.length; index += 1) {
+      const card = topCard({ type: "pile", index });
+      const target = card ? columnTarget(card) : -1;
+      if (target === -1) continue;
+      return {
+        message: `play the ${card.label} to its column.`,
+        from: () => [pileButton(index)],
+        to: () => [columnElement(target)],
+      };
+    }
+    const wasteCard = topCard({ type: "waste" });
+    if (wasteCard && columnTarget(wasteCard) !== -1) {
+      const target = columnTarget(wasteCard);
+      return {
+        message: `play the ${wasteCard.label} to its column.`,
+        from: () => [elements.waste.querySelector(".is-top")],
+        to: () => [columnElement(target)],
+      };
+    }
+    const empty = state.piles.findIndex((pile) => pile.length === 0);
+    const from = state.piles.findIndex((pile) => pile.length > 1);
+    if (empty !== -1 && from !== -1) {
+      return {
+        message: `move the ${topCard({ type: "pile", index: from }).label} into the empty pile.`,
+        from: () => [pileButton(from)],
+        to: () => [pileButton(empty)],
+      };
+    }
+    if (deckHasPlayableCard()) {
+      return {
+        message: state.stock.length ? "turn cards from the deck." : "turn the deck over.",
+        from: () => [elements.stock],
+      };
+    }
+    return null;
+  }
+
+  /** Menu "Hint": outline one legal move in gold. Any legal move will do, not the best one. */
+  function showMenuHint() {
+    closeMenu();
+    if (state.gameOver) return;
+    const found = findHint();
+    if (!found) {
+      setStatus("No moves left.");
+      return;
+    }
+    setStatus(`Hint: ${found.message}`);
+    const from = found.from().filter(Boolean);
+    from.forEach((element) => element.classList.add("hint-from"));
+    (found.to?.() ?? []).forEach((element) => element?.classList.add("hint-to"));
+    from[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function clearMenuHint() {
+    document.querySelectorAll(".hint-from, .hint-to").forEach((element) => {
+      element.classList.remove("hint-from", "hint-to");
+    });
   }
 
   function setStatus(message) {
@@ -1027,6 +1094,7 @@
   elements.menuBackdrop.addEventListener("click", closeMenu);
   document.querySelector("#new-game").addEventListener("click", requestNewGame);
   document.querySelector("#restart-game").addEventListener("click", requestRestart);
+  document.querySelector("#hint").addEventListener("click", showMenuHint);
   document.querySelector("#undo").addEventListener("click", undo);
   document.querySelector("#show-rules").addEventListener("click", () => {
     closeMenu();

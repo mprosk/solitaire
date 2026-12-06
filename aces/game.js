@@ -56,6 +56,7 @@
     keepPlaying: document.querySelector("#keep-playing"),
     boardNewGame: document.querySelector("#board-new-game"),
     undo: document.querySelector("#undo"),
+    hint: document.querySelector("#hint"),
     resultLoginPrompt: document.querySelector("#result-login-prompt"),
     resultLogin: document.querySelector("#result-login"),
     resultLeaderboard: document.querySelector("#result-leaderboard"),
@@ -776,16 +777,72 @@
   }
 
   function render() {
+    clearMenuHint();
     if (targetPile !== null && state.piles[targetPile]?.length) targetPile = null;
     elements.score.textContent = String(score());
     elements.boardNewGame.hidden = !state.gameOver;
     elements.status.textContent = transientStatus ?? defaultStatus();
     elements.undo.disabled = history.length === 0;
+    elements.hint.disabled = Boolean(state.gameOver);
     renderDeck();
     renderPiles();
     // The deal-in plays once, on the render right after the deal.
     justDealtIds = [];
     persistGame();
+  }
+
+  /** A legal move for the menu Hint, with getters for the elements to outline; null if none. */
+  function findHint() {
+    const cardButton = (pileIndex) =>
+      elements.piles.querySelector(
+        `[data-pile="${pileIndex}"][data-index="${state.piles[pileIndex].length - 1}"]`,
+      );
+    for (let index = 0; index < PILE_COUNT; index += 1) {
+      const card = bottomCard(index);
+      const higher = card && outrankingCard(card);
+      if (!higher) continue;
+      const higherPile = state.piles.findIndex((pile) => pile[pile.length - 1]?.id === higher.id);
+      return {
+        message: `discard the ${shortName(card)}, since the ${shortName(higher)} is higher.`,
+        from: () => [cardButton(index)],
+        to: () => [cardButton(higherPile)],
+      };
+    }
+    if (canFillEmptyPile()) {
+      const from = state.piles.findIndex((pile) => pile.length > 1);
+      const to = emptyPileIndex();
+      return {
+        message: `move the ${shortName(bottomCard(from))} into the empty pile.`,
+        from: () => [cardButton(from)],
+        to: () => [elements.piles.querySelector(`[data-empty="${to}"]`)],
+      };
+    }
+    if (state.stock.length) return { message: "deal four more cards.", from: () => [elements.stock] };
+    return null;
+  }
+
+  /** Menu "Hint": outline one legal move in gold. Any legal move will do, not the best one. */
+  function showMenuHint() {
+    closeMenu();
+    if (state.gameOver) return;
+    // Start the hinted move from scratch: drop any half-picked move.
+    targetPile = null;
+    const found = findHint();
+    if (!found) {
+      setStatus("No moves left.");
+      return;
+    }
+    setStatus(`Hint: ${found.message}`);
+    const from = found.from().filter(Boolean);
+    from.forEach((element) => element.classList.add("hint-from"));
+    (found.to?.() ?? []).forEach((element) => element?.classList.add("hint-to"));
+    from[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function clearMenuHint() {
+    document.querySelectorAll(".hint-from, .hint-to").forEach((element) => {
+      element.classList.remove("hint-from", "hint-to");
+    });
   }
 
   function setStatus(message) {
@@ -987,6 +1044,7 @@
   elements.menuBackdrop.addEventListener("click", closeMenu);
   document.querySelector("#new-game").addEventListener("click", requestNewGame);
   document.querySelector("#restart-game").addEventListener("click", requestRestart);
+  document.querySelector("#hint").addEventListener("click", showMenuHint);
   document.querySelector("#undo").addEventListener("click", undo);
   document.querySelector("#show-rules").addEventListener("click", () => {
     closeMenu();
