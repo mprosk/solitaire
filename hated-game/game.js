@@ -751,6 +751,8 @@
 
   /** A legal move for the menu Hint, with getters for the elements to outline; null if none. */
   function findHint() {
+    // At a dead end (alert off) every move only shuffles cards in circles.
+    if (!state.stock.length && !hasProductiveMove()) return null;
     const tableau = state.tableau;
     const top = (pile) => pile[pile.length - 1];
     const foundation = (suit) => elements.foundations.querySelector(`[data-foundation="${suit}"]`);
@@ -1087,37 +1089,90 @@
     if (reserveCard && canJoinFoundation(reserveCard, reserveCard.suit)) {
       return true;
     }
-    for (let sourceIndex = 0; sourceIndex < state.tableau.length; sourceIndex += 1) {
-      const source = state.tableau[sourceIndex];
-      if (!source.length) continue;
-      if (canJoinFoundation(source[source.length - 1], source[source.length - 1].suit)) {
-        return true;
+    return canReachProgress();
+  }
+
+  /**
+   * Whether some run of stack moves (and cards taken back down from the up piles)
+   * puts a new card up or lets the revealed card play. Shuffling cards between
+   * stacks isn't progress on its own: a lone card moved onto another stack only
+   * moves the hole, and following such moves can go in circles forever.
+   */
+  function canReachProgress() {
+    const MAX_POSITIONS = 20000;
+    const startScore = score();
+    const wasteCard = state.waste[state.waste.length - 1];
+    const tops = (piles) => piles.map((pile) => pile[pile.length - 1]);
+    const fitsUp = (card, foundations) => {
+      const pile = foundations[card.suit];
+      if (!pile.length) return card.rank === state.baseRank;
+      return rankAbove(pile[pile.length - 1].rank) === card.rank;
+    };
+    const keyOf = (position) =>
+      JSON.stringify([
+        position.tableau.map((pile) => pile.map((card) => card.id).join()).sort(),
+        position.foundations.map((pile) => pile.length),
+      ]);
+
+    const queue = [{ tableau: clone(state.tableau), foundations: clone(state.foundations) }];
+    const seen = new Set([keyOf(queue[0])]);
+    for (let head = 0; head < queue.length; head += 1) {
+      if (seen.size > MAX_POSITIONS) return true; // Too many to check: don't end the deal.
+      const { tableau, foundations } = queue[head];
+      const nextPositions = [];
+      const push = (mutate) => {
+        const next = { tableau: clone(tableau), foundations: clone(foundations) };
+        mutate(next);
+        nextPositions.push(next);
+      };
+
+      for (let from = 0; from < tableau.length; from += 1) {
+        const source = tableau[from];
+        if (!source.length) continue;
+        const end = source[source.length - 1];
+        if (fitsUp(end, foundations)) {
+          // A card going up for good beats the start; one put back down is a return.
+          const upScore = foundations.reduce((total, pile) => total + pile.length, 1);
+          if (upScore > startScore) return true;
+          push((next) => next.foundations[end.suit].push(next.tableau[from].pop()));
+        }
+        for (let to = 0; to < tableau.length; to += 1) {
+          if (from === to) continue;
+          const destination = tableau[to];
+          if (!destination.length) {
+            if (source.length > 1) push((next) => next.tableau[to].push(next.tableau[from].pop()));
+            continue;
+          }
+          const exposed = destination[destination.length - 1];
+          if (canJoinTableau(source[0], exposed)) {
+            push((next) => next.tableau[to].push(...next.tableau[from].splice(0)));
+          } else if (source.length > 1 && canJoinTableau(end, exposed)) {
+            push((next) => next.tableau[to].push(next.tableau[from].pop()));
+          }
+        }
       }
-      for (
-        let destinationIndex = 0;
-        destinationIndex < state.tableau.length;
-        destinationIndex += 1
-      ) {
-        if (sourceIndex === destinationIndex) continue;
-        const destination = state.tableau[destinationIndex];
-        if (!destination.length) {
-          // End card may fill an empty slot. A lone card only relocates the
-          // hole; peeling from a multi-card stack is real progress.
-          if (source.length > 1) return true;
-          continue;
-        }
-        const exposed = destination[destination.length - 1];
-        // Whole-stack moves empty a column and count as progress.
-        if (canJoinTableau(source[0], exposed)) return true;
-        // Bottom-card peels are reversible tableau shuffles; only count them
-        // when they uncover a card that can play to an up pile.
-        if (
-          source.length > 1 &&
-          canJoinTableau(source[source.length - 1], exposed) &&
-          canJoinFoundation(source[source.length - 2], source[source.length - 2].suit)
-        ) {
-          return true;
-        }
+
+      if (wasteCard) {
+        const playable = tops(tableau).some((card) => !card || canJoinTableau(wasteCard, card));
+        if (playable) return true;
+      }
+
+      for (let suit = 0; suit < foundations.length; suit += 1) {
+        const pile = foundations[suit];
+        const card = pile[pile.length - 1];
+        if (!card) continue;
+        tableau.forEach((destination, to) => {
+          if (destination.length && canJoinTableau(card, destination[destination.length - 1])) {
+            push((next) => next.tableau[to].push(next.foundations[suit].pop()));
+          }
+        });
+      }
+
+      for (const next of nextPositions) {
+        const key = keyOf(next);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        queue.push(next);
       }
     }
     return false;
