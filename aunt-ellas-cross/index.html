@@ -21,8 +21,12 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../lib/game-base.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="modulepreload" href="game.js" />
+    <link rel="modulepreload" href="../lib/game-shell.js" />
+    <link rel="modulepreload" href="../lib/cards.js" />
+    <link rel="modulepreload" href="../lib/version.js" />
   </head>
   <body>
     <header class="topbar">
@@ -73,7 +77,7 @@
       </button>
     </main>
 
-    <footer id="build-info" class="build-info" title="Copy version" role="button" tabindex="0">v2.21</footer>
+    <footer id="build-info" class="build-info" title="Copy version" role="button" tabindex="0"></footer>
 
     <div id="menu-backdrop" class="menu-backdrop" hidden></div>
     <aside id="menu-drawer" class="menu-drawer" aria-hidden="true" aria-label="Game menu">
