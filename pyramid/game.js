@@ -1227,6 +1227,20 @@
       return;
     }
 
+    // H (any case, no modifiers) shows a hint, as the menu's Hint button does.
+    const hKey = event.key === "h" || event.key === "H" || (event.code === "KeyH" && /[^\x00-\x7f]/.test(event.key));
+    if (hKey && !event.metaKey && !event.ctrlKey && !event.altKey && !event.repeat) {
+      const typing =
+        event.target instanceof HTMLElement &&
+        (event.target.closest("input, textarea, select, [contenteditable='true']") ||
+          event.target.isContentEditable);
+      if (!typing && !document.querySelector("dialog[open]")) {
+        event.preventDefault();
+        showMenuHint();
+      }
+      return;
+    }
+
     // event.key covers remapped Latin layouts (AZERTY, Dvorak); event.code covers
     // non-Latin layouts (Cyrillic, Greek, …) whose Z key types another letter.
     const zKey =

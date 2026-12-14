@@ -931,8 +931,10 @@
       elements.tableau.querySelector(
         `.column-card[data-column="${columnIndex}"][data-index="${index}"]`,
       );
-    // The first move for a card is the one tapping it makes.
-    const [move] = allMoves();
+    // The first move for a card is the one tapping it makes. A King into an empty
+    // column is hinted only when nothing else can move.
+    const moves = allMoves();
+    const move = moves.find((candidate) => candidate.kind !== "empty") ?? moves[0];
     if (move) {
       const card = state.columns[move.from].up[move.index];
       const from = () => [cardButton(move.from, move.index)];
@@ -1339,6 +1341,20 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && elements.menu.classList.contains("is-open")) {
       closeMenu();
+      return;
+    }
+
+    // H (any case, no modifiers) shows a hint, as the menu's Hint button does.
+    const hKey = event.key === "h" || event.key === "H" || (event.code === "KeyH" && /[^\x00-\x7f]/.test(event.key));
+    if (hKey && !event.metaKey && !event.ctrlKey && !event.altKey && !event.repeat) {
+      const typing =
+        event.target instanceof HTMLElement &&
+        (event.target.closest("input, textarea, select, [contenteditable='true']") ||
+          event.target.isContentEditable);
+      if (!typing && !document.querySelector("dialog[open]")) {
+        event.preventDefault();
+        showMenuHint();
+      }
       return;
     }
 
