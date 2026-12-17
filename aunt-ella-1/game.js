@@ -693,16 +693,28 @@
   }
 
   /**
-   * Won in all but the clicking: nothing face down, and every column one unbroken run
-   * down by suit. Each suit's next card is then always the bottom of some column, so
-   * every card can go up in order.
+   * Won in all but the clicking: nothing face down, and putting up whichever card is
+   * next for its suit and at the bottom of a column, over and over, clears every column.
+   * Columns needn't be unbroken runs (a 9♥ elsewhere can go up between the 10♥ and 8♥
+   * above and below it), but face up alone isn't enough: A♥ over 2♠ beside A♠ over 2♥
+   * can never start.
    */
   function isWonInPlay() {
-    return state.columns.every(
-      (column) =>
-        !column.down.length &&
-        column.up.every((card, index) => index === 0 || fitsOn(card, column.up[index - 1])),
-    );
+    if (state.columns.some((column) => column.down.length)) return false;
+    const left = state.columns.map((column) => column.up.length);
+    const next = state.foundations.map((pile) => pile.length);
+    let progressed = true;
+    while (progressed) {
+      progressed = false;
+      state.columns.forEach((column, i) => {
+        while (left[i] && column.up[left[i] - 1].rank === next[column.up[left[i] - 1].suit]) {
+          next[column.up[left[i] - 1].suit] += 1;
+          left[i] -= 1;
+          progressed = true;
+        }
+      });
+    }
+    return left.every((count) => count === 0);
   }
 
   /** Put every card still in the columns up on its foundation. */
