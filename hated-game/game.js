@@ -749,10 +749,29 @@
     persistGame();
   }
 
+  /**
+   * The most cards the up piles have held since the deck, revealed pile or sideways
+   * pile last changed. A card taken down and put back up only gets back to this.
+   */
+  function bestScoreThisStage() {
+    const sameStage = (past) =>
+      past.stock.length === state.stock.length &&
+      past.waste.length === state.waste.length &&
+      past.reserve.length === state.reserve.length;
+    let best = score();
+    for (let index = history.length - 1; index >= 0 && sameStage(history[index]); index -= 1) {
+      best = Math.max(best, history[index].foundations.reduce((total, pile) => total + pile.length, 0));
+    }
+    return best;
+  }
+
   /** A legal move for the menu Hint, with getters for the elements to outline; null if none. */
   function findHint() {
     // At a dead end (alert off) every move only shuffles cards in circles.
     if (!state.stock.length && !hasProductiveMove()) return null;
+    // Putting up a card that was just taken down isn't progress: hinting it, then
+    // taking it back down again, went in circles.
+    const best = bestScoreThisStage();
     const tableau = state.tableau;
     const top = (pile) => pile[pile.length - 1];
     const foundation = (suit) => elements.foundations.querySelector(`[data-foundation="${suit}"]`);
@@ -770,7 +789,9 @@
     }
     for (let index = 0; index < tableau.length; index += 1) {
       const card = top(tableau[index]);
-      if (card && canJoinFoundation(card, card.suit)) return goUp(card, () => endCard(index));
+      if (card && canJoinFoundation(card, card.suit) && score() + 1 > best) {
+        return goUp(card, () => endCard(index));
+      }
     }
     const wasteCard = top(state.waste);
     if (wasteCard) {
@@ -850,6 +871,33 @@
       from: () => [move.whole ? pileButton(move.from) : endCard(move.from)],
       to: () => [tableau[move.to].length ? endCard(move.to) : pileButton(move.to)],
     });
+    // Deck turned over: hint the first move of the shortest run that gets somewhere,
+    // even if it takes cards back down from the up piles on the way. Against the best
+    // score this stage, so following the hints doesn't put the same card up and down.
+    if (!state.stock.length) {
+      const found = searchProgress(best) ?? (best > score() ? searchProgress(score()) : null);
+      const move = found?.move;
+      if (move?.type === "up") return goUp(top(tableau[move.from]), () => endCard(move.from));
+      if (move?.type === "down") {
+        const card = top(state.foundations[move.suit]);
+        return {
+          message: `move the ${card.label} back down onto the ${top(tableau[move.to]).label}.`,
+          from: () => [foundation(move.suit)],
+          to: () => [endCard(move.to)],
+        };
+      }
+      if (move?.type === "stack" || move?.type === "end") {
+        const whole = move.type === "stack";
+        const card = whole ? tableau[move.from][0] : top(tableau[move.from]);
+        const onto = top(tableau[move.to]);
+        const message = !onto
+          ? `drag the ${card.label} into the empty stack.`
+          : whole && tableau[move.from].length > 1
+            ? `move the stack starting with the ${card.label} onto the ${onto.label}.`
+            : `${whole ? "move" : "drag"} the ${card.label} onto the ${onto.label}.`;
+        return asHint({ from: move.from, to: move.to, whole, message });
+      }
+    }
     // Any real move beats turning the deck, which is nearly always possible.
     const fresh = stackMoves.filter((move) => !goesBack(move)).sort((a, b) => a.rank - b.rank);
     if (fresh[0]) return asHint(fresh[0]);
@@ -1089,20 +1137,31 @@
     if (reserveCard && canJoinFoundation(reserveCard, reserveCard.suit)) {
       return true;
     }
-    return canReachProgress();
+    return searchProgress(score()) !== null;
   }
 
   /**
    * Whether some run of stack moves (and cards taken back down from the up piles)
-   * puts a new card up or lets the revealed card play. Shuffling cards between
-   * stacks isn't progress on its own: a lone card moved onto another stack only
-   * moves the hole, and following such moves can go in circles forever.
+   * gets the up piles past `baseline` or lets the revealed card play. Shuffling cards
+   * between stacks isn't progress on its own: a lone card moved onto another stack
+   * only moves the hole, and following such moves can go in circles forever.
+   * Returns null when there is no such run, else `{ move }`: the run's first move
+   * (null when the search gave up on a board with too many positions to check).
    */
-  function canReachProgress() {
+  function searchProgress(baseline) {
+    // The end-of-game check after a move and the hint search the same board: reuse it.
+    const boardKey = JSON.stringify(state);
+    if (progressCache.boardKey !== boardKey) progressCache = { boardKey, results: new Map() };
+    if (!progressCache.results.has(baseline)) {
+      progressCache.results.set(baseline, searchProgressUncached(baseline));
+    }
+    return progressCache.results.get(baseline);
+  }
+  let progressCache = { boardKey: null, results: new Map() };
+
+  function searchProgressUncached(baseline) {
     const MAX_POSITIONS = 20000;
-    const startScore = score();
     const wasteCard = state.waste[state.waste.length - 1];
-    const tops = (piles) => piles.map((pile) => pile[pile.length - 1]);
     const fitsUp = (card, foundations) => {
       const pile = foundations[card.suit];
       if (!pile.length) return card.rank === state.baseRank;
@@ -1114,14 +1173,22 @@
         position.foundations.map((pile) => pile.length),
       ]);
 
-    const queue = [{ tableau: clone(state.tableau), foundations: clone(state.foundations) }];
+    const queue = [
+      { tableau: clone(state.tableau), foundations: clone(state.foundations), parent: -1, move: null },
+    ];
+    // Walk back to the move that left the current board.
+    const firstMove = (index, last) => {
+      let move = last;
+      for (let at = index; queue[at].parent !== -1; at = queue[at].parent) move = queue[at].move;
+      return { move };
+    };
     const seen = new Set([keyOf(queue[0])]);
     for (let head = 0; head < queue.length; head += 1) {
-      if (seen.size > MAX_POSITIONS) return true; // Too many to check: don't end the deal.
+      if (seen.size > MAX_POSITIONS) return { move: null }; // Too many to check: don't end the deal.
       const { tableau, foundations } = queue[head];
       const nextPositions = [];
-      const push = (mutate) => {
-        const next = { tableau: clone(tableau), foundations: clone(foundations) };
+      const push = (move, mutate) => {
+        const next = { tableau: clone(tableau), foundations: clone(foundations), parent: head, move };
         mutate(next);
         nextPositions.push(next);
       };
@@ -1131,30 +1198,34 @@
         if (!source.length) continue;
         const end = source[source.length - 1];
         if (fitsUp(end, foundations)) {
-          // A card going up for good beats the start; one put back down is a return.
+          // A card going up past the baseline is progress; one only put back is a return.
           const upScore = foundations.reduce((total, pile) => total + pile.length, 1);
-          if (upScore > startScore) return true;
-          push((next) => next.foundations[end.suit].push(next.tableau[from].pop()));
+          if (upScore > baseline) return firstMove(head, { type: "up", from });
+          push({ type: "up", from }, (next) => next.foundations[end.suit].push(next.tableau[from].pop()));
         }
         for (let to = 0; to < tableau.length; to += 1) {
           if (from === to) continue;
           const destination = tableau[to];
           if (!destination.length) {
-            if (source.length > 1) push((next) => next.tableau[to].push(next.tableau[from].pop()));
+            if (source.length > 1) {
+              push({ type: "end", from, to }, (next) => next.tableau[to].push(next.tableau[from].pop()));
+            }
             continue;
           }
           const exposed = destination[destination.length - 1];
           if (canJoinTableau(source[0], exposed)) {
-            push((next) => next.tableau[to].push(...next.tableau[from].splice(0)));
+            push({ type: "stack", from, to }, (next) => next.tableau[to].push(...next.tableau[from].splice(0)));
           } else if (source.length > 1 && canJoinTableau(end, exposed)) {
-            push((next) => next.tableau[to].push(next.tableau[from].pop()));
+            push({ type: "end", from, to }, (next) => next.tableau[to].push(next.tableau[from].pop()));
           }
         }
       }
 
       if (wasteCard) {
-        const playable = tops(tableau).some((card) => !card || canJoinTableau(wasteCard, card));
-        if (playable) return true;
+        const to = tableau.findIndex(
+          (pile) => !pile.length || canJoinTableau(wasteCard, pile[pile.length - 1]),
+        );
+        if (to !== -1) return firstMove(head, { type: "waste", to });
       }
 
       for (let suit = 0; suit < foundations.length; suit += 1) {
@@ -1163,7 +1234,7 @@
         if (!card) continue;
         tableau.forEach((destination, to) => {
           if (destination.length && canJoinTableau(card, destination[destination.length - 1])) {
-            push((next) => next.tableau[to].push(next.foundations[suit].pop()));
+            push({ type: "down", suit, to }, (next) => next.tableau[to].push(next.foundations[suit].pop()));
           }
         });
       }
@@ -1175,7 +1246,7 @@
         queue.push(next);
       }
     }
-    return false;
+    return null;
   }
 
   function evaluateGame() {
