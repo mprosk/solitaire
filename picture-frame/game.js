@@ -394,7 +394,7 @@
 
   /** Called on auth changes: credit a win the player earned before signing in. */
   function submitPendingWin() {
-    if (state?.gameOver === "win" && !dealResultSubmitted) void submitDealOutcome("win");
+    if (state?.gameOver === "win" && !dealResultSubmitted) void submitDealOutcome("win", WIN_SCORE);
   }
 
   /** Alert off and the board is still at its dead end: the deal is already lost. */
@@ -512,6 +512,17 @@
     return state.cleared;
   }
 
+  /**
+   * Every face card in the frame wins the deal, whatever is left in the deck or the
+   * center. Faces only ever go in their own spots and never come off, so a count will do.
+   */
+  function allFacesFramed() {
+    return state.grid.filter((card) => card && isFace(card)).length === FACE_CARD_COUNT;
+  }
+
+  /** A win records the full-frame score: the database accepts no other for one. */
+  const WIN_SCORE = 40;
+
   function hasEmptyCell() {
     return state.grid.some((card) => !card);
   }
@@ -538,6 +549,8 @@
   /** Turn up the next card for the player to place, or stop to clear once the board is full. */
   function advance() {
     if (state.gameOver || state.revealed || state.clearing) return;
+    // The deal is already won; don't turn up another card.
+    if (allFacesFramed()) return;
     if (!hasEmptyCell()) {
       state.clearing = true;
       return;
@@ -699,15 +712,9 @@
 
   function evaluateGame() {
     if (state.gameOver) return;
-    const onBoard = state.grid.filter(Boolean);
-    if (
-      !state.stock.length &&
-      !state.revealed &&
-      onBoard.length === FACE_CARD_COUNT &&
-      onBoard.every(isFace)
-    ) {
+    if (allFacesFramed()) {
       state.gameOver = "win";
-      void submitDealOutcome("win");
+      void submitDealOutcome("win", WIN_SCORE);
       showResult("win");
       return;
     }
