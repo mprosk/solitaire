@@ -42,10 +42,10 @@ const GAME_ORDER_KEY = "guygames:game-order";
 const POPULARITY_DAYS = 14;
 const gameList = document.querySelector(".game-list");
 
-/** This site's game links (not the external ones below the divider), slug by link. */
+/** The game links above the divider (the Scorekeeper and Hazel’s Game stay put), slug by link. */
 function gameLinks() {
   const links = new Map();
-  for (const link of gameList.querySelectorAll("a.game-link")) {
+  for (const link of gameList.querySelectorAll("a.game-link:not(.game-divider ~ a)")) {
     const match = /^\.\/([a-z0-9-]+)\/$/.exec(link.getAttribute("href") ?? "");
     if (match) links.set(match[1], link);
   }

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Felt background fills the whole canvas so any mask shape looks clean -->
+  <rect width="512" height="512" fill="#18563d"/>
+  <circle cx="256" cy="256" r="220" fill="#103d2c" opacity="0.45"/>
+
+  <g transform="translate(256 256) scale(0.8) translate(-256 -256)">
+  <!-- Two dollar bills, one tucked behind the other. -->
+  <g transform="rotate(-14 256 256)">
+    <rect x="86" y="150" width="340" height="170" rx="14" fill="#e3dccb" stroke="#000" stroke-opacity="0.18" stroke-width="2" filter="url(#shadow)"/>
+  </g>
+  <g transform="rotate(6 256 280)">
+    <rect x="86" y="196" width="340" height="170" rx="14" fill="#f7f1e5" stroke="#000" stroke-opacity="0.18" stroke-width="2" filter="url(#shadow)"/>
+    <rect x="102" y="212" width="308" height="138" rx="8" fill="none" stroke="#18563d" stroke-width="4"/>
+    <ellipse cx="256" cy="281" rx="52" ry="58" fill="#e8c46b" stroke="#18563d" stroke-width="4"/>
+    <text x="256" y="309" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="84" fill="#103d2c">$</text>
+    <text x="126" y="254" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="36" fill="#18563d">1</text>
+    <text x="386" y="338" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="36" fill="#18563d">1</text>
+  </g>
+  </g>
+</svg>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- frame-ancestors / HSTS can't go in a meta tag; Cloudflare sets those headers. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#123d2c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Scorekeeper" />
+    <meta
+      name="description"
+      content="Keep the money for a night of family solitaire: who played, what, who picked it, and who collected."
+    />
+    <title>Scorekeeper · GuyGames</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../styles.css?v=2.24" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="modulepreload" href="app.js" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="icon-button" href="../" aria-label="Back to games">
+        <span class="back-glyph" aria-hidden="true"></span>
+      </a>
+      <h1>Scorekeeper</h1>
+      <span class="topbar-spacer" aria-hidden="true"></span>
+    </header>
+
+    <main class="sk-main">
+      <section class="sk-card" aria-labelledby="sk-standings-title">
+        <div class="sk-card-heading">
+          <h2 id="sk-standings-title">Tonight</h2>
+          <span class="sk-card-meta" data-round-count></span>
+        </div>
+        <p class="sk-note" data-standings-empty>Add everyone at the table to get started.</p>
+        <ol class="sk-standings" data-standings></ol>
+        <form class="sk-add-player" data-add-player autocomplete="off" novalidate>
+          <label class="sk-visually-hidden" for="sk-new-player">Player name</label>
+          <input
+            id="sk-new-player"
+            name="name"
+            type="text"
+            maxlength="24"
+            placeholder="Add a player"
+            enterkeyhint="done"
+            autocapitalize="words"
+          />
+          <button type="submit" class="sk-button sk-primary">Add</button>
+        </form>
+        <p class="sk-error" data-add-error hidden></p>
+      </section>
+
+      <section class="sk-card" aria-labelledby="sk-ious-title" data-ious-card hidden>
+        <div class="sk-card-heading">
+          <h2 id="sk-ious-title">IOUs</h2>
+          <span class="sk-card-meta" data-ious-total></span>
+        </div>
+        <ul class="sk-ious" data-ious></ul>
+      </section>
+
+      <section class="sk-card" aria-labelledby="sk-round-title">
+        <div class="sk-card-heading">
+          <h2 id="sk-round-title" data-round-title>Round 1</h2>
+        </div>
+        <p class="sk-note" data-round-empty>Add at least two players to record a round.</p>
+        <form class="sk-round" data-round-form novalidate>
+          <fieldset class="sk-field">
+            <legend>Playing</legend>
+            <div class="sk-chips" data-participants></div>
+          </fieldset>
+
+          <div class="sk-field">
+            <label for="sk-game">Game</label>
+            <select id="sk-game" data-game></select>
+            <input
+              id="sk-other-game"
+              type="text"
+              maxlength="40"
+              placeholder="Name of the game"
+              aria-label="Name of the game"
+              autocapitalize="words"
+              data-other-game
+              hidden
+            />
+          </div>
+
+          <fieldset class="sk-field">
+            <legend>Picked by</legend>
+            <div class="sk-chips" data-picker></div>
+          </fieldset>
+
+          <fieldset class="sk-field">
+            <legend>Best score</legend>
+            <p class="sk-hint">Tap more than one if several went out or tied.</p>
+            <div class="sk-chips" data-winners></div>
+          </fieldset>
+
+          <label class="sk-toggle">
+            <span class="sk-toggle-text">
+              <span class="sk-toggle-title" data-went-out-label>Went out</span>
+              <span class="sk-hint">$2 from each player instead of $1.</span>
+            </span>
+            <input type="checkbox" role="switch" data-went-out />
+          </label>
+
+          <fieldset class="sk-field" data-paying-field hidden>
+            <legend>Paying up</legend>
+            <p class="sk-hint">Who paid cash on the spot, and who’s writing an IOU. Each player’s choice carries over to their next rounds.</p>
+            <ul class="sk-paying" data-paying></ul>
+          </fieldset>
+
+          <p class="sk-summary" data-summary aria-live="polite"></p>
+          <p class="sk-missing" id="sk-missing" data-missing aria-live="polite" hidden></p>
+          <button
+            type="submit"
+            class="sk-button sk-primary sk-record"
+            data-record
+            aria-disabled="true"
+            aria-describedby="sk-missing"
+          >
+            Record round
+          </button>
+        </form>
+      </section>
+
+      <section class="sk-card" aria-labelledby="sk-history-title" data-history-card hidden>
+        <div class="sk-card-heading">
+          <h2 id="sk-history-title">Rounds</h2>
+        </div>
+        <ol class="sk-history" data-history reversed></ol>
+      </section>
+
+      <button type="button" class="sk-button sk-new-night" data-new-night>New game night</button>
+    </main>
+
+    <dialog class="sk-dialog" data-player-dialog aria-labelledby="sk-player-dialog-title">
+      <form method="dialog" data-player-form novalidate>
+        <div class="dialog-heading">
+          <h2 id="sk-player-dialog-title">Player</h2>
+        </div>
+        <div class="sk-field">
+          <label for="sk-player-name">Name</label>
+          <input id="sk-player-name" type="text" maxlength="24" autocapitalize="words" />
+        </div>
+        <p class="sk-error" data-player-error hidden></p>
+        <p class="sk-hint" data-player-remove-note></p>
+        <div class="sk-dialog-actions">
+          <button type="submit" value="save" class="sk-button sk-primary">Save</button>
+          <button type="submit" value="remove" class="sk-button sk-danger" data-player-remove>
+            Remove player
+          </button>
+          <button type="submit" value="cancel" class="sk-button" formnovalidate>Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="sk-dialog" data-confirm-dialog aria-labelledby="sk-confirm-title">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <h2 id="sk-confirm-title" data-confirm-title></h2>
+        </div>
+        <p class="sk-confirm-body" data-confirm-body></p>
+        <div class="sk-dialog-actions">
+          <button type="submit" value="ok" class="sk-button sk-danger" data-confirm-ok></button>
+          <button type="submit" value="cancel" class="sk-button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="sk-toast" data-toast role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="app.js"></script>
+    <script src="../sw-register.js" defer></script>
+  </body>
+</html>
