@@ -1,5 +1,6 @@
 import { SUITS, RANKS, createDeck, shuffle, cardMarkup, rankName } from "../lib/cards.js";
 import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js";
+import { createProgressFinder, progressHint } from "../lib/progress-finder.js";
 
 (() => {
   "use strict";
@@ -9,14 +10,6 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
   const CARD_COUNT = 52;
   /** Cross stacks in DOM order; the stylesheet places them by nth-child. */
   const CROSS_NAMES = ["Top", "Left", "Center", "Right", "Bottom"];
-  /**
-   * End-of-game search budgets (positions visited). In simulations every deal with a
-   * scoring move left found it within ~15k positions; only stuck deals need more, so
-   * hitting the worker's cap means the deal is over. The inline fallback (no workers)
-   * keeps the main thread snappy with a small cap and assumes a move when it runs out.
-   */
-  const WORKER_SEARCH_LIMIT = 400000;
-  const INLINE_SEARCH_LIMIT = 20000;
   const HINT_STATUS = "There’s still a way to score: try moving cards between stacks, or taking a card back down.";
 
   const elements = {
@@ -42,14 +35,8 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
   let suppressCardClickUntil = 0;
   let stackLongPress = null;
   let wasteClickTimer = null;
-  /** Bumped whenever the position changes, so a stale search answer is ignored. */
-  let searchId = 0;
-  /** @type {Worker | null} */
-  let searchWorker = null;
-  let searchWorkerBusy = false;
-  let searchWorkerFailed = false;
-  /** Set when the deck is out, nothing obvious is left, but a scoring sequence exists. */
-  let hint = null;
+  /** The deck is out and nothing obvious is left, but there's still a way to score. */
+  let hiddenMove = null;
   let hintTimer = null;
   let wastePreviewOpenedAt = 0;
 
@@ -69,6 +56,25 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     lossTitle: "No moves remain",
   });
 
+  /** Stacks build down in any suit, one card at a time. */
+  const progress = createProgressFinder({
+    rules: { alternateColors: false, wholeStacks: false },
+    board: () => piles(state),
+    pastBoards: () => history.map(piles),
+    onAnswer: () => {
+      evaluateGame();
+      // Redrawing would pull the card out from under a drag; the drop redraws anyway.
+      if (dragSession && !state.gameOver) return;
+      cleanUpDrag();
+      render();
+      shell.resumeHint();
+    },
+  });
+
+  function piles({ stock, waste, cross, foundations, baseRank }) {
+    return { stock, waste, stacks: cross, foundations, baseRank };
+  }
+
   /** A saved game this version can put back on the board. */
   function isValidSave(saved) {
     return Boolean(
@@ -83,8 +89,6 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     return shell.restoreSavedGame(isValidSave, (deal) => {
       ({ state, originalDeal, history } = deal);
       transientStatus = null;
-      evaluateGame();
-      render();
     });
   }
 
@@ -106,7 +110,7 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
   }
 
   function startNewGame() {
-    cancelSearch();
+    hiddenMove = null;
     state = dealGame();
     originalDeal = clone(state);
     history = [];
@@ -116,7 +120,7 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
   }
 
   function restartGame() {
-    cancelSearch();
+    hiddenMove = null;
     state = clone(originalDeal);
     history = [];
     transientStatus = null;
@@ -281,105 +285,31 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     finishMove();
   }
 
-  /**
-   * A move anyone would see: a card that can go up, or a place for the revealed card.
-   * While one exists (or the deck still has cards) there's no need to search.
-   */
-  function hasObviousMove() {
-    if (state.stock.length) return true;
-    if (state.cross.some((pile) => pile.length && canJoinFoundation(topOf(pile), topOf(pile).suit))) {
-      return true;
-    }
-    const wasteCard = topOf(state.waste);
-    if (!wasteCard) return false;
-    if (canJoinFoundation(wasteCard, wasteCard.suit)) return true;
-    return state.cross.some((pile) => !pile.length || canJoinCross(wasteCard, topOf(pile)));
-  }
-
-  /** Drop any search in flight; a busy worker is terminated so it stops using CPU. */
-  function cancelSearch() {
-    searchId += 1;
-    hint = null;
-    if (searchWorker && searchWorkerBusy) {
-      searchWorker.terminate();
-      searchWorker = null;
-      searchWorkerBusy = false;
-    }
-  }
-
-  /** Run the deep end-of-game search off the main thread; answer lands in finishSearch. */
-  function requestSearch() {
-    const id = ++searchId;
-    const run = async () => {
-      const { encodePosition, findScoringMove } = await import("./move-search.js");
-      const position = encodePosition(state);
-      if (!searchWorkerFailed && typeof Worker === "function") {
-        try {
-          if (!searchWorker) {
-            searchWorker = new Worker(new URL("./move-search-worker.js", import.meta.url), {
-              type: "module",
-            });
-            searchWorker.addEventListener("message", (event) => {
-              searchWorkerBusy = false;
-              // Hitting the worker's cap only happens on stuck deals: treat it as over.
-              finishSearch(event.data.id, {
-                found: event.data.found && !event.data.capped,
-                move: event.data.move,
-              });
-            });
-            searchWorker.addEventListener("error", () => {
-              // Module workers unsupported or the file failed to load: search inline.
-              searchWorkerFailed = true;
-              searchWorkerBusy = false;
-              searchWorker = null;
-              if (id === searchId) requestSearch();
-            });
-          }
-          searchWorkerBusy = true;
-          searchWorker.postMessage({ id, position, limit: WORKER_SEARCH_LIMIT });
-          return;
-        } catch {
-          searchWorkerFailed = true;
-        }
-      }
-      // Inline fallback: small budget, and running out means "assume a move remains".
-      await new Promise((resolve) => window.setTimeout(resolve, 0));
-      if (id !== searchId) return;
-      const result = findScoringMove(position, INLINE_SEARCH_LIMIT);
-      finishSearch(id, result.capped ? { found: true, move: null } : result);
-    };
-    void run().catch(() => {});
-  }
-
-  /** @param {number} id @param {{ found: boolean, move: object | null }} result */
-  function finishSearch(id, result) {
-    if (id !== searchId || !state || state.gameOver) return;
-    // A menu Hint shown while the search ran is out of date now (its outline goes on
-    // the next render), so don't leave its text behind.
-    if (transientStatus?.startsWith("Hint:")) transientStatus = null;
-    if (!result.found) {
-      if (shell.reachDeadEnd()) render();
-      return;
-    }
-    hint = result.move ? { move: result.move } : null;
-    render();
-  }
-
   function evaluateGame() {
-    cancelSearch();
+    hiddenMove = null;
     if (state.gameOver) return;
     if (score() === CARD_COUNT) {
       shell.win();
       return;
     }
-    // Only search when nothing obvious is left; most turns stop here.
-    if (!hasObviousMove()) requestSearch();
+    if (state.stock.length) return;
+    if (progress.isStuck()) {
+      shell.reachDeadEnd();
+      return;
+    }
+    const answer = progress.nextMove();
+    if (answer.status === "found" && !isObvious(answer.move)) hiddenMove = answer.move;
+  }
+
+  /** A move anyone would see: a card going up, or a place for the revealed card. */
+  function isObvious({ from, to }) {
+    return from.type === "waste" || to.type === "up";
   }
 
   function defaultStatus() {
     if (state.gameOver === "win") return "You won the deal.";
     if (state.gameOver) return "No scoring moves remain.";
-    if (hint) return HINT_STATUS;
+    if (hiddenMove) return HINT_STATUS;
     if (state.stock.length && state.waste.length && emptyCrossIndex() !== -1) return FILL_STATUS;
     return DEFAULT_STATUS;
   }
@@ -458,12 +388,12 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     elements.score.textContent = String(score());
     elements.boardNewGame.hidden = !state.gameOver;
     elements.status.textContent = transientStatus ?? defaultStatus();
-    if (!transientStatus && hint?.move && !state.gameOver) {
+    if (!transientStatus && hiddenMove && !state.gameOver) {
       const showMe = document.createElement("button");
       showMe.type = "button";
       showMe.className = "status-hint";
       showMe.textContent = "Show me";
-      showMe.addEventListener("click", showHint);
+      showMe.addEventListener("click", showHiddenMove);
       elements.status.append(" ", showMe);
     }
     elements.undo.disabled = history.length === 0;
@@ -474,19 +404,24 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     shell.persistGame();
   }
 
-  /** @param {{ type: string, index?: number }} spot */
-  function spotElement(spot) {
-    if (spot.type === "waste") return elements.waste;
-    if (spot.type === "cross") return elements.cross.querySelector(`[data-cross="${spot.index}"]`);
-    return elements.foundations.querySelector(`[data-foundation="${spot.index}"]`);
+  /** @param {import("../lib/progress-search.js").Spot} spot */
+  function cardsAt({ type, index }) {
+    if (type === "waste") return state.waste;
+    return type === "up" ? state.foundations[index] : state.cross[index];
+  }
+
+  function elementAt({ type, index }) {
+    if (type === "waste") return elements.waste;
+    if (type === "up") return elements.foundations.querySelector(`[data-foundation="${index}"]`);
+    return elements.cross.querySelector(`[data-cross="${index}"]`);
   }
 
   /** Outline the card to move and where it goes, for a few seconds. */
-  function showHint() {
-    if (!hint?.move) return;
+  function showHiddenMove() {
+    if (!hiddenMove) return;
     clearHintHighlight();
-    spotElement(hint.move.from)?.classList.add("hint-from");
-    spotElement(hint.move.to)?.classList.add("hint-to");
+    elementAt(hiddenMove.from)?.classList.add("hint-from");
+    elementAt(hiddenMove.to)?.classList.add("hint-to");
     hintTimer = window.setTimeout(clearHintHighlight, 2600);
   }
 
@@ -496,80 +431,10 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     clearHintOutlines();
   }
 
-  /** A legal move for the menu Hint, with getters for the elements to outline; null if none. */
+  /** A move for the menu Hint, with getters for the elements to outline; null if none. */
   function findHint() {
-    const describe = (move) => {
-      const card = topOf(sourcePile(move.from));
-      const target = move.to.type === "cross" ? topOf(state.cross[move.to.index]) : null;
-      let where = "up on its pile";
-      if (move.to.type === "cross") where = target ? `onto the ${target.label}` : "into the empty spot";
-      return {
-        message: `move the ${card.label} ${where}.`,
-        from: () => [spotElement(move.from)],
-        to: () => [spotElement(move.to)],
-      };
-    };
-    // Following hints shouldn't go in circles: pass over moves back to an earlier position.
-    const seen = new Set(history.map((past) => JSON.stringify(past)));
-    const pileIn = (position, spot) => {
-      if (spot.type === "waste") return position.waste;
-      return spot.type === "cross" ? position.cross[spot.index] : position.foundations[spot.index];
-    };
-    const goesBack = (move) => {
-      const next = clone(state);
-      pileIn(next, move.to).push(pileIn(next, move.from).pop());
-      return seen.has(JSON.stringify(next));
-    };
-    // The end-of-game search found a move toward a score: show it, unless it only goes
-    // back (its first step from one position can be undoing the last one).
-    if (hint?.move && !goesBack(hint.move)) return describe(hint.move);
-
-    const sources = [
-      { type: "waste" },
-      ...state.cross.map((_, index) => ({ type: "cross", index })),
-    ].filter((source) => sourcePile(source).length);
-    // Up piles first, then the cross (a stack's last card never moves into a hole).
-    for (const source of sources) {
-      const to = { type: "foundation", index: topOf(sourcePile(source)).suit };
-      if (!moveRefusal(source, to) && !goesBack({ from: source, to })) {
-        return describe({ from: source, to });
-      }
-    }
-    const crossMoves = sources.flatMap((source) => {
-      const lastCard = source.type === "cross" && sourcePile(source).length === 1;
-      return state.cross
-        .map((pile, index) => ({ pile, spot: { type: "cross", index } }))
-        .filter(({ pile }) => pile.length || !lastCard)
-        .filter(({ spot }) => !moveRefusal(source, spot))
-        .map(({ spot }) => ({ from: source, to: spot }));
-    });
-    // A move off a stack helps when it uncovers a card that can go up, or empties a spot
-    // for the deck to fill; any other move between stacks just shuffles them.
-    const helps = (move) => {
-      if (move.from.type === "waste") return true;
-      const pile = sourcePile(move.from);
-      const uncovered = pile[pile.length - 2];
-      if (!uncovered) return state.stock.length > 0 || state.waste.length > 0;
-      return canJoinFoundation(uncovered, uncovered.suit);
-    };
-    const fresh = crossMoves.filter((move) => !goesBack(move));
-    // Any real move beats turning the deck, which is nearly always possible.
-    const best = fresh.find(helps) ?? fresh[0];
-    if (best) return describe(best);
-    if (state.stock.length) return { message: "turn a card from the deck.", from: () => [elements.stock] };
-    // Last resorts: an up-pile card back down onto the cross (the search's own way out
-    // of a tight spot), then the search's move even if it goes back.
-    const lowering = state.foundations
-      .map((_, index) => ({ type: "foundation", index }))
-      .filter((source) => sourcePile(source).length)
-      .flatMap((source) =>
-        state.cross
-          .map((_, index) => ({ from: source, to: { type: "cross", index } }))
-          .filter((move) => state.cross[move.to.index].length && !moveRefusal(move.from, move.to)),
-      );
-    const move =
-      lowering.find((option) => !goesBack(option)) ?? hint?.move ?? crossMoves[0];
-    return move ? describe(move) : null;
+    const deck = state.stock.length ? elements.stock : null;
+    return progressHint(progress.nextMove(), { deck, cardsAt, elementAt, emptyName: "empty spot" });
   }
 
   function setStatus(message) {

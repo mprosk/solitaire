@@ -84,7 +84,6 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     return shell.restoreSavedGame(isValidSave, (deal) => {
       ({ state, originalDeal, history } = deal);
       transientStatus = null;
-      render();
     });
   }
 

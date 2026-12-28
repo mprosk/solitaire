@@ -4,8 +4,6 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
 (() => {
   "use strict";
 
-  const JACK = 10;
-  const QUEEN = 11;
   const KING = 12;
   const TARGET = 13;
   const DRAW_COUNT = 3;
@@ -86,7 +84,6 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     return shell.restoreSavedGame(isValidSave, (deal) => {
       ({ state, originalDeal, history } = deal);
       transientStatus = null;
-      render();
     });
   }
 
