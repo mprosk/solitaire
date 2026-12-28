@@ -433,3 +433,188 @@ body.leaderboard-open {
   margin: 0 0 18px;
   line-height: 1.45;
 }
+
+/* Leaderboard score-over-time chart */
+.leaderboard-history {
+  margin-bottom: 14px;
+  padding: 14px 14px 10px;
+  color: var(--ink, #19201d);
+  background: var(--cream, #f7f1e5);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.leaderboard-history[hidden] {
+  display: none;
+}
+
+.leaderboard-history-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.leaderboard-history-head h3 {
+  margin: 0;
+  color: var(--felt-dark, #103d2c);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.leaderboard-history-range {
+  display: inline-flex;
+  padding: 2px;
+  background: #ebe4d4;
+  border-radius: 999px;
+}
+
+.leaderboard-history-range button {
+  min-height: 30px;
+  padding: 4px 12px;
+  color: rgb(25 32 29 / 72%);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.leaderboard-history-range button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--felt, #18563d);
+}
+
+.lb-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-bottom: 6px;
+}
+
+.lb-chart-key {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 9px;
+  color: var(--ink, #19201d);
+  font: inherit;
+  font-size: 0.8rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.lb-chart-key:hover {
+  background: #ebe4d4;
+}
+
+.lb-chart-key[aria-pressed="true"] {
+  font-weight: 700;
+  background: #dfece5;
+  border-color: rgb(24 86 61 / 25%);
+}
+
+.lb-chart-swatch,
+.leaderboard-swatch {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.leaderboard-swatch {
+  margin-right: 7px;
+  vertical-align: -1px;
+}
+
+.leaderboard-swatch[hidden] {
+  display: none;
+}
+
+.lb-chart-plot {
+  position: relative;
+  height: 240px;
+  touch-action: pan-y;
+}
+
+.lb-chart-svg {
+  display: block;
+  overflow: visible;
+}
+
+.lb-chart-grid line {
+  stroke: rgb(25 32 29 / 10%);
+  stroke-width: 1;
+}
+
+.lb-chart-grid line.tick {
+  stroke: rgb(25 32 29 / 30%);
+}
+
+.lb-chart-grid text {
+  fill: rgb(25 32 29 / 62%);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-chart-readout {
+  fill: rgb(25 32 29 / 34%);
+  font-size: 15px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.lb-chart-series {
+  transition: opacity 0.15s;
+}
+
+.lb-chart-svg.has-focus .lb-chart-series:not(.is-focused) {
+  opacity: 0.18;
+}
+
+.lb-chart-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.lb-chart-cross {
+  stroke: rgb(25 32 29 / 45%);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+.lb-chart-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.lb-chart-marker {
+  stroke: var(--cream, #f7f1e5);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.lb-chart-key-value {
+  color: rgb(25 32 29 / 62%);
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-history-status {
+  margin: 6px 0 0;
+  color: rgb(25 32 29 / 62%);
+  font-size: 0.75rem;
+}

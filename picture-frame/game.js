@@ -15,9 +15,11 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
   const GRID_SIZE = 4;
   const CELL_COUNT = GRID_SIZE * GRID_SIZE;
   const NUMBER_CARD_COUNT = 40;
+  /** A win records the full-frame score: the database accepts no other for one. */
+  const WIN_SCORE = 40;
   const FACE_CARD_COUNT = 12;
 
-  /** Face rank each spot is reserved for (null = center, which must end clear). */
+  /** Face rank each spot is reserved for (null = center, for number cards only). */
   const CELL_FACE = Array.from({ length: CELL_COUNT }, (_, index) => {
     const edgeRow = Math.floor(index / GRID_SIZE) % (GRID_SIZE - 1) === 0;
     const edgeColumn = (index % GRID_SIZE) % (GRID_SIZE - 1) === 0;
@@ -65,6 +67,8 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
       selectedCell = null;
     },
     lossMessage: () => `${lossReason() || "No legal moves remain."} You cleared ${score()} of ${NUMBER_CARD_COUNT} cards.`,
+    // The last face card wins with number cards still out.
+    winScore: WIN_SCORE,
   });
 
   /** A saved game this version can put back on the board. */
@@ -144,6 +148,14 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     return state.cleared;
   }
 
+  /**
+   * Every face card in the frame wins the deal, whatever is left in the deck or the
+   * center. Faces only ever go in their own spots and never come off, so a count will do.
+   */
+  function allFacesFramed() {
+    return state.grid.filter((card) => card && isFace(card)).length === FACE_CARD_COUNT;
+  }
+
   function hasEmptyCell() {
     return state.grid.some((card) => !card);
   }
@@ -170,6 +182,8 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
   /** Turn up the next card for the player to place, or stop to clear once the board is full. */
   function advance() {
     if (state.gameOver || state.revealed || state.clearing) return;
+    // The deal is already won; don't turn up another card.
+    if (allFacesFramed()) return;
     if (!hasEmptyCell()) {
       state.clearing = true;
       return;
@@ -331,13 +345,7 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
 
   function evaluateGame() {
     if (state.gameOver) return;
-    const onBoard = state.grid.filter(Boolean);
-    if (
-      !state.stock.length &&
-      !state.revealed &&
-      onBoard.length === FACE_CARD_COUNT &&
-      onBoard.every(isFace)
-    ) {
+    if (allFacesFramed()) {
       shell.win();
       return;
     }
