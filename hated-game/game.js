@@ -786,8 +786,14 @@ import { createProgressFinder, progressHint } from "../lib/progress-finder.js";
       const singleFromMulti =
         Boolean(dragSession.grabbedBottomCard && dragSession.grabbedCard) &&
         dragSession.tableauCount > 1;
+      // A lone card is dragged as the card, not its pile: the pile's box is
+      // over two cards tall, which would put the drop point well below the card.
+      const loneCard =
+        dragSession.tableauCount === 1
+          ? dragSession.origin.querySelector(":scope > .playing-card")
+          : null;
       const ghost = (
-        singleFromMulti ? dragSession.grabbedCard : dragSession.origin
+        singleFromMulti ? dragSession.grabbedCard : (loneCard ?? dragSession.origin)
       ).cloneNode(true);
       ghost.removeAttribute("id");
       ghost
@@ -799,10 +805,7 @@ import { createProgressFinder, progressHint } from "../lib/progress-finder.js";
       ghost.style.top = "";
       ghost.style.left = "";
       document.body.append(ghost);
-      if (
-        Boolean(dragSession.grabbedBottomCard && dragSession.grabbedCard) &&
-        dragSession.tableauCount > 1
-      ) {
+      if (singleFromMulti) {
         dragSession.grabbedCard.classList.add("drag-origin");
       } else {
         dragSession.origin.classList.add("drag-origin");
