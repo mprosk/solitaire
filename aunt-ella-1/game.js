@@ -561,10 +561,28 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
       elements.tableau.querySelector(
         `.column-card[data-column="${columnIndex}"][data-index="${index}"]`,
       );
-    // The first move for a card is the one tapping it makes. A King into an empty
-    // column is hinted only when nothing else can move.
-    const moves = allMoves();
-    const move = moves.find((candidate) => candidate.kind !== "empty") ?? moves[0];
+    // Cards going up come first, then moves onto another column (a column's bottom card
+    // before one from the middle), and Kings into an empty column only when nothing else
+    // can move. Which King is the player's call, so all that can move are outlined.
+    const isBottom = ({ from, index }) => index === state.columns[from].up.length - 1;
+    const order = ["up", "build", "empty"];
+    const kingChoices = (place) => {
+      const kings = state.columns.flatMap((column, from) =>
+        column.up.flatMap((card, index) => (kingCanLeave(column, index) ? [{ card, from, index }] : [])),
+      );
+      const names = kings.map(({ card }) => shortName(card));
+      return {
+        message:
+          kings.length === 1
+            ? `move the ${names[0]} to ${place}.`
+            : `move a King to ${place}: ${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}.`,
+        from: () => kings.map(({ from, index }) => cardButton(from, index)),
+        choices: true,
+      };
+    };
+    const [move] = allMoves().sort(
+      (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || isBottom(b) - isBottom(a),
+    );
     if (move) {
       const card = state.columns[move.from].up[move.index];
       const from = () => [cardButton(move.from, move.index)];
@@ -584,8 +602,7 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
         };
       }
       return {
-        message: `move the ${shortName(card)} into the empty column.`,
-        from,
+        ...kingChoices("the empty column"),
         to: () => [elements.tableau.querySelector(`.column[data-column="${move.to}"] .empty-column`)],
       };
     }
@@ -596,14 +613,8 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
         from: () => [elements.cheats],
       };
     }
-    const columnIndex = state.columns.findIndex((column) =>
-      column.up.some((_, index) => kingCanLeave(column, index)),
-    );
-    const column = state.columns[columnIndex];
-    const index = column.up.findIndex((_, spot) => kingCanLeave(column, spot));
     return {
-      message: `move the ${shortName(column.up[index])} to the new column.`,
-      from: () => [cardButton(columnIndex, index)],
+      ...kingChoices("the new column"),
       to: () => [elements.tableau.querySelector("[data-new-column] .empty-column")],
     };
   }
