@@ -398,6 +398,10 @@ body.dragging * {
   visibility: visible;
 }
 
+#result-undo {
+  grid-column: 1 / -1;
+}
+
 .menu-actions button,
 .menu-actions .menu-link,
 .result-actions button,
