@@ -169,7 +169,7 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     return Boolean(target) && target.suit === card.suit && target.rank === card.rank + 1;
   }
 
-  /** A King with nothing above it is already where an empty column would put it. */
+  /** Whether moving this King would uncover something. If not, see kingColumnMoves. */
   function kingCanLeave(column, index) {
     return column.up[index].rank === KING && (index > 0 || column.down.length > 0);
   }
@@ -197,6 +197,19 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
       });
     }
     return moves;
+  }
+
+  /**
+   * A whole King column can move to an empty column, to arrange the board as the player
+   * likes. It gets nowhere, so it's left out of movesFor: hints don't suggest it, and it
+   * doesn't put off a cheat or the end of the game.
+   */
+  function kingColumnMoves(columnIndex, index) {
+    const column = state.columns[columnIndex];
+    if (column.up[index]?.rank !== KING || kingCanLeave(column, index)) return [];
+    return state.columns.flatMap((other, to) =>
+      isEmpty(other) ? [{ kind: "empty", from: columnIndex, index, to }] : [],
+    );
   }
 
   function allMoves() {
@@ -287,7 +300,7 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     const column = state.columns[columnIndex];
     const card = column.up[index];
     if (!card) return;
-    const [move] = movesFor(columnIndex, index);
+    const [move] = [...movesFor(columnIndex, index), ...kingColumnMoves(columnIndex, index)];
     if (move) {
       applyMove(move);
       return;
@@ -300,7 +313,7 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
       setStatus(
         kingCanLeave(column, index)
           ? "A King can only move into an empty column."
-          : "This King is already at the top of its column.",
+          : "This King can only move to an empty column, and there isn't one.",
       );
       return;
     }
@@ -602,7 +615,8 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
 
   /** Where a run picked up at this spot can be dropped, each with the element to aim at. */
   function dropTargets(columnIndex, index) {
-    const targets = movesFor(columnIndex, index).map((move) => ({
+    const moves = [...movesFor(columnIndex, index), ...kingColumnMoves(columnIndex, index)];
+    const targets = moves.map((move) => ({
       move,
       element:
         move.kind === "up"
