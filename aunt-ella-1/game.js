@@ -445,8 +445,11 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
       ? (parseFloat(boardStyle.columnGap) || 0) + gap * (sideColumns - 1)
       : 0;
     const byWidth = (width - sideRoom - gap * (slots - 1)) / (slots + sideColumns);
+    // Bars a theme adds to the screen (lib/theme-base.css).
+    const bars = layoutValue("--bar-height", 0) + layoutValue("--head-room", 0);
     const byHeight =
-      (window.innerHeight - layoutValue("--chrome-height", 190)) / layoutValue("--height-units", 4.6);
+      (window.innerHeight - bars - layoutValue("--chrome-height", 190)) /
+      layoutValue("--height-units", 4.6);
     const cardWidth = Math.max(28, Math.floor(Math.min(MAX_CARD_WIDTH, byWidth, byHeight)));
     elements.board.style.setProperty("--card-width", `${cardWidth}px`);
     elements.board.style.setProperty("--columns", String(slots));
@@ -465,7 +468,7 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     const roomy = Math.max(size.cardHeight * 0.27, size.cardWidth * 0.42);
     if (length < 2) return roomy;
     const top = elements.tableau.getBoundingClientRect().top + window.scrollY;
-    const below = layoutValue("--below-tableau", 70);
+    const below = layoutValue("--below-tableau", 70) + layoutValue("--bar-height", 0);
     const room = window.innerHeight - top - below - startOffset - size.cardHeight;
     // A covered card shows its corner in the strip above the next one.
     const readable = Math.max(16, size.cardWidth * layoutValue("--covered-strip", 0.36));

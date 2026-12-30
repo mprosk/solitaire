@@ -1,0 +1,273 @@
+/*
+ * Stargazer: gilded cards under a clear sky. Midnight-blue faces with a metal rule, warm
+ * and pale inks, and a sun, moon or star behind each King, Queen and Jack.
+ */
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("../fonts/cinzel.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+[data-theme="stargazer"] {
+  color-scheme: dark;
+  --metal: #e6c477;
+  --metal-rgb: 230 196 119;
+  --metal-deep: #a37c35;
+  --sky-top: #070b24;
+  --sky-mid: #111a47;
+  --sky-low: #2a2c66;
+  --night: #10173d;
+  --night-up: #1b2453;
+
+  --felt: var(--sky-mid);
+  --felt-dark: #0a0f2c;
+  --felt-light: #26306a;
+  --table: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low)) fixed;
+  --on-table: #f1ecdd;
+  --on-table-rgb: 241 236 221;
+  --topbar: rgb(4 6 22 / 42%);
+  --topbar-shadow: none;
+  --bar: #0a0f2c;
+  --scrim-rgb: 4 6 20;
+  --peek-rgb: 8 12 36;
+  --gold: var(--metal);
+  --gold-rgb: var(--metal-rgb);
+
+  --accent: var(--metal);
+  --accent-dark: var(--metal-deep);
+  --accent-light: color-mix(in srgb, var(--metal) 80%, white);
+  --accent-soft: rgb(var(--metal-rgb) / 16%);
+  --accent-off: #5d6284;
+  --on-accent: #161433;
+  --danger: #b4485a;
+  --danger-dark: #8c3345;
+  --danger-hover: #c4586a;
+
+  --panel: var(--night);
+  --panel-alt: var(--night-up);
+  --panel-head: var(--night-up);
+  --panel-line: rgb(var(--metal-rgb) / 20%);
+  --panel-ink: #f1ecdd;
+  --panel-ink-rgb: 241 236 221;
+  --panel-mute: #c1bfcb;
+  --panel-accent: var(--metal);
+  --field: #0a0f2c;
+  --button: #1a2250;
+  --button-hover: #232c63;
+  --button-line: rgb(var(--metal-rgb) / 34%);
+  --button-on: #29326b;
+  --button-on-hover: #303a78;
+  --button-on-line: var(--metal);
+  --outline: rgb(var(--metal-rgb) / 60%);
+  --spot-hover: #47508c;
+  --toggle-off: #3d4573;
+
+  --cream: var(--night);
+  --ink: #f1ecdd;
+  --ink-rgb: 241 236 221;
+  --ink-accent: var(--metal);
+  --red: #ff9d86;
+  --clubs-four: #9be0b4;
+  --diamonds-four: #8fc4ff;
+
+  --card-face:
+    radial-gradient(circle at 50% 38%, rgb(255 255 255 / 7%), transparent 62%), linear-gradient(160deg, #1b2556, #0e1437);
+  --card-face-royal: linear-gradient(160deg, #37306b, #1c1746);
+  --card-line: rgb(var(--metal-rgb) / 85%);
+  --card-line-royal: var(--metal);
+  --card-shadow: 0 3px 8px rgb(0 0 0 / 42%);
+  --card-radius: clamp(5px, 1.3vw, 10px);
+
+  --back: #0d1336;
+  --back-mark: var(--metal);
+  --back-image: radial-gradient(circle, rgb(var(--metal-rgb) / 50%) 0.7px, transparent 1.1px);
+  --back-position: 50% 50%;
+  --back-size: 9px 9px;
+  --back-line: 1px solid var(--metal);
+  --back-inset: inset 0 0 0 3px #0d1336, inset 0 0 0 4px rgb(var(--metal-rgb) / 70%);
+  --back-shadow: 0 3px 8px rgb(0 0 0 / 42%);
+  --back-mask-on: "";
+  --back-mask-inset: 10%;
+  /* A crescent holding a sun. */
+  --back-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill-rule='evenodd' d='M50 6a44 44 0 1 0 0 88 44 44 0 0 0 0-88zm0 3a41 41 0 1 1 0 82 41 41 0 0 1 0-82z'/><path d='M50 16a34 34 0 1 0 31 48 27 27 0 1 1-13-43 34 34 0 0 0-18-5z'/><path d='M60 30l2.5 9.5 8.5-5-5 8.5 9.5 2.5-9.5 2.5 5 8.5-8.5-5L60 61l-2.5-9.5-8.5 5 5-8.5-9.5-2.5 9.5-2.5-5-8.5 8.5 5z'/></svg>") center / contain no-repeat;
+  --badge: rgb(5 8 28 / 88%);
+  --on-badge: var(--metal);
+
+  --deal: var(--metal);
+  --deal-dark: var(--metal-deep);
+
+  --font-title: "Cinzel", Georgia, serif;
+  --font-card: "Cinzel", Georgia, serif;
+  --button-radius: 7px;
+}
+
+[data-theme="stargazer"][data-x-metal="silver"] {
+  --metal: #cfd8e6;
+  --metal-rgb: 207 216 230;
+  --metal-deep: #8291ab;
+}
+
+[data-theme="stargazer"][data-x-metal="copper"] {
+  --metal: #e8a184;
+  --metal-rgb: 232 161 132;
+  --metal-deep: #a8623f;
+  --red: #ff8c9c;
+}
+
+[data-theme="stargazer"][data-x-sky="aurora"] {
+  --sky-top: #041419;
+  --sky-mid: #07272f;
+  --sky-low: #0d4a49;
+  --felt-dark: #051a20;
+  --felt-light: #0f4a4c;
+  --bar: #051a20;
+}
+
+[data-theme="stargazer"][data-x-sky="dusk"] {
+  --sky-top: #170f33;
+  --sky-mid: #3b1d54;
+  --sky-low: #8d3f5e;
+  --felt-dark: #1d1136;
+  --felt-light: #5a2b66;
+  --bar: #1d1136;
+}
+
+:root[data-theme="stargazer"] :is(h1, .leaderboard-page-topbar h2, .dialog-heading h2, .result-dialog h2) {
+  color: var(--metal);
+  letter-spacing: 0.04em;
+}
+
+:root[data-theme="stargazer"] :is(.topbar, .leaderboard-page-topbar) {
+  border-bottom-color: rgb(var(--metal-rgb) / 34%);
+}
+
+:root[data-theme="stargazer"] :is(dialog, .menu-drawer, .sk-card, .account-card, .game-link) {
+  border: 1px solid rgb(var(--metal-rgb) / 45%);
+}
+
+:root[data-theme="stargazer"] .game-link {
+  background: linear-gradient(160deg, #1b2556, #0e1437);
+}
+
+:root[data-theme="stargazer"] .game-name {
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+}
+
+:root[data-theme="stargazer"] .game-icon {
+  filter: hue-rotate(75deg) saturate(0.8);
+}
+
+:root[data-theme="stargazer"] .result-symbol {
+  color: var(--metal);
+}
+
+/* A second rule inside the card's edge. */
+:root[data-theme="stargazer"] .playing-card:not(.card-back) {
+  background-origin: border-box;
+  box-shadow:
+    inset 0 0 0 2px #121a45,
+    inset 0 0 0 3px rgb(var(--metal-rgb) / 34%),
+    var(--card-shadow);
+}
+
+:root[data-theme="stargazer"] .playing-card .corner {
+  font-weight: 700;
+}
+
+/* Sun, moon and star, behind the King, Queen and Jack. */
+:root[data-theme="stargazer"] .playing-card:is([data-rank="K"], [data-rank="Q"], [data-rank="J"])::before {
+  position: absolute;
+  inset: 34% 34% 8% 6%;
+  content: "";
+  background: rgb(var(--metal-rgb) / 62%);
+  -webkit-mask: var(--court) center / contain no-repeat;
+  mask: var(--court) center / contain no-repeat;
+}
+
+:root[data-theme="stargazer"] .playing-card:is(.is-covered, :has(~ .playing-card))::before {
+  display: none;
+}
+
+:root[data-theme="stargazer"] .playing-card[data-rank="K"] {
+  --court: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='19'/><path d='M50 0l6 26H44zM50 100l-6-26h12zM0 50l26-6v12zM100 50l-26 6V44zM14.6 14.6l22.7 14.2-8.5 8.5zM85.4 85.4L62.7 71.2l8.5-8.5zM85.4 14.6L71.2 37.3l-8.5-8.5zM14.6 85.4l14.2-22.7 8.5 8.5z'/></svg>");
+}
+
+:root[data-theme="stargazer"] .playing-card[data-rank="Q"] {
+  --court: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M62 10a42 42 0 1 0 28 60A36 36 0 1 1 62 10z'/><path d='M72 30l3 9 9 3-9 3-3 9-3-9-9-3 9-3z'/></svg>");
+}
+
+:root[data-theme="stargazer"] .playing-card[data-rank="J"] {
+  --court: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 4l9 37 37 9-37 9-9 37-9-37-37-9 37-9zM80 12l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM20 66l3 8 8 3-8 3-3 8-3-8-8-3 8-3z'/></svg>");
+}
+
+/* ---- The sky ---- */
+
+:root[data-theme="stargazer"] .theme-scene {
+  background:
+    radial-gradient(1px 1px at 12% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 34% 62%, #cdd6ff, transparent),
+    radial-gradient(1.5px 1.5px at 58% 28%, #fff, transparent),
+    radial-gradient(1px 1px at 71% 77%, #ffe9c4, transparent),
+    radial-gradient(1px 1px at 88% 44%, #fff, transparent),
+    radial-gradient(1px 1px at 22% 88%, #cdd6ff, transparent);
+  background-size: 190px 230px;
+  opacity: 0.85;
+}
+
+/* Two constellations, faint enough to find by accident. */
+:root[data-theme="stargazer"] .theme-scene::before {
+  position: absolute;
+  right: 0;
+  bottom: 4%;
+  width: min(100%, 560px);
+  height: 46%;
+  content: "";
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' fill='none' stroke='white' stroke-opacity='.22'><path d='M40 70l58 22 46-10 38 34 70 6 18 58-74-8-14-56'/><path d='M262 238l34-46 50 14 22-50M296 192l-10-54'/><g fill='white' fill-opacity='.7' stroke='none'><circle cx='40' cy='70' r='2.5'/><circle cx='98' cy='92' r='2'/><circle cx='144' cy='82' r='2'/><circle cx='182' cy='116' r='3'/><circle cx='252' cy='122' r='2.5'/><circle cx='270' cy='180' r='2.5'/><circle cx='196' cy='172' r='2'/><circle cx='262' cy='238' r='2'/><circle cx='296' cy='192' r='3'/><circle cx='346' cy='206' r='2'/><circle cx='368' cy='156' r='2.5'/><circle cx='286' cy='138' r='2'/></g></svg>") center / contain no-repeat;
+}
+
+:root[data-theme="stargazer"][data-x-sky="aurora"] .theme-scene::after {
+  position: absolute;
+  inset: -10% -30% 40%;
+  content: "";
+  background:
+    radial-gradient(ellipse 60% 34% at 30% 40%, rgb(70 255 180 / 30%), transparent),
+    radial-gradient(ellipse 50% 28% at 68% 28%, rgb(80 190 255 / 26%), transparent),
+    radial-gradient(ellipse 40% 22% at 52% 58%, rgb(180 110 255 / 20%), transparent);
+  transform: skewY(-9deg);
+}
+
+:root[data-theme="stargazer"] .theme-scene > i {
+  top: calc(var(--b) * 100%);
+  left: calc(var(--a) * 100%);
+  width: calc(1.5px + var(--c) * 2px);
+  height: calc(1.5px + var(--c) * 2px);
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 6px 1px rgb(255 255 255 / 45%);
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="stargazer"][data-x-motion="on"] .theme-scene > i {
+    animation: stargazer-twinkle calc(2.6s + var(--c) * 4s) ease-in-out calc(var(--a) * -6s) infinite;
+  }
+
+  :root[data-theme="stargazer"][data-x-motion="on"][data-x-sky="aurora"] .theme-scene::after {
+    animation: stargazer-aurora 26s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes stargazer-twinkle {
+  50% {
+    opacity: 0.12;
+  }
+}
+
+@keyframes stargazer-aurora {
+  to {
+    transform: translateX(12%) skewY(-3deg) scaleY(1.18);
+  }
+}

@@ -1,0 +1,579 @@
+/*
+ * Tarot: a reading by candlelight. Parchment cards on a dark cloth with the zodiac wheel
+ * on it, and the old suits: swords for spades, cups for hearts, wands for clubs, pentacles
+ * for diamonds (lib/theme.js changes the words in the game's text to match). Aces shine; the Jack,
+ * Queen and King are the Tower, the Moon and the Sun. A win deals a fortune (lib/fortune.js).
+ */
+
+@font-face {
+  font-family: "Almendra";
+  src: url("../fonts/almendra.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  /* Its 1 is a small I; Caudex has the numbers. */
+  unicode-range: U+0000-002F, U+003A-00FF, U+2010-2027;
+}
+
+@font-face {
+  font-family: "Caudex";
+  src: url("../fonts/caudex.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+[data-theme="tarot"] {
+  /* The cloth: wine, until the option says otherwise. */
+  --cloth: #4b1523;
+  --cloth-dark: #270a12;
+  --cloth-light: #742538;
+  --cloth-rgb: 39 10 18;
+  --dye: #7c2333;
+  --dye-dark: #571623;
+  --dye-light: #97334a;
+  --gilt: #e2b866;
+  --gilt-rgb: 226 184 102;
+  --parchment: #f1e2bf;
+  --sepia: #2c1b16;
+  --sepia-rgb: 44 27 22;
+
+  --felt: var(--cloth);
+  --felt-dark: var(--cloth-dark);
+  --felt-light: var(--cloth-light);
+  --table: radial-gradient(ellipse 95% 62% at 50% 42%, var(--cloth-light), transparent 78%) fixed, var(--cloth-dark);
+  --on-table: #f8ecd2;
+  --on-table-rgb: 248 236 210;
+  --topbar: rgb(var(--cloth-rgb) / 62%);
+  --topbar-shadow: none;
+  --bar: var(--cloth-dark);
+  --scrim-rgb: 14 6 8;
+  --peek-rgb: var(--cloth-rgb);
+  --gold: #f3cd7c;
+  --gold-rgb: 243 205 124;
+
+  --accent: var(--dye);
+  --accent-dark: var(--dye-dark);
+  --accent-light: var(--dye-light);
+  --accent-soft: color-mix(in srgb, var(--dye) 16%, var(--parchment));
+  --accent-off: color-mix(in srgb, var(--dye) 45%, #b5a58a);
+  --on-accent: #fff4dc;
+  --danger: #a02a2a;
+  --danger-dark: #7a1c1c;
+  --danger-hover: #8a2222;
+
+  --panel: #f6ead0;
+  --panel-alt: #eedfbd;
+  --panel-head: #e8d6ae;
+  --panel-line: #dcc795;
+  --panel-ink: var(--sepia);
+  --panel-ink-rgb: var(--sepia-rgb);
+  --panel-mute: #66503f;
+  --field: #fdf6e5;
+  --button: #efdfba;
+  --button-hover: #e7d3a5;
+  --button-line: #c9ae72;
+  --button-on: #e2cb97;
+  --button-on-hover: #dac189;
+  --button-on-line: #a3803c;
+  --outline: #94743d;
+  --deck-spot: #d0b67d;
+  --spot-hover: #bb9d5e;
+  --toggle-off: #c7b488;
+
+  --cream: var(--parchment);
+  --ink: var(--sepia);
+  --ink-rgb: var(--sepia-rgb);
+  --ink-accent: var(--dye);
+  --red: #a5232b;
+  --clubs-four: #3c6a2c;
+  --diamonds-four: #1d5c86;
+
+  /* Painted cards: brown at the edges, with a colored sky behind the pictures. */
+  --card-face: radial-gradient(ellipse at 48% 42%, #fbf1d8 40%, #efdcb1 82%, #dfc48c);
+  --card-face-royal: var(--card-face);
+  --card-line: #8b6a3a;
+  --card-line-royal: #8b6a3a;
+  --card-rule: rgb(139 106 58 / 62%);
+  --card-paper: #f8ebcb;
+  --card-shadow: 0 3px 8px rgb(10 2 4 / 46%);
+  --card-radius: clamp(4px, 1vw, 8px);
+  --slot-radius: clamp(4px, 1vw, 8px);
+  --art: var(--sepia);
+  --sky-sun: radial-gradient(circle at 50% 50%, #f7c948 0 33%, transparent 34%), #6fa3b0;
+  --sky-moon: radial-gradient(circle at 46% 41%, #f3e3b0 0 37%, transparent 38%), #6b7fa6;
+  --sky-tower: linear-gradient(#c9693f, #e0a052 82%, #7d6a4a 82%);
+  --glow-ace: radial-gradient(circle, rgb(247 201 72 / 70%), transparent 66%);
+
+  --back: #1d3a49;
+  --back-mark: #e5c179;
+  --back-image: radial-gradient(ellipse at 50% 50%, rgb(255 255 255 / 9%), transparent 70%);
+  --back-position: 0 0;
+  --back-size: auto;
+  --back-line: 1px solid #8b6a3a;
+  --back-inset: inset 0 0 0 2px #f1e2bf, inset 0 0 0 3px var(--back), inset 0 0 0 4px rgb(229 193 121 / 80%);
+  --back-shadow: var(--card-shadow);
+  --back-mask-on: "";
+  --back-mask-inset: 11%;
+  /* A palm with an eye in it. */
+  --back-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'><defs><mask id='m'><rect width='100' height='140' fill='white'/><path fill='black' d='M33 96q17-17 34 0-17 17-34 0z'/><circle cx='50' cy='96' r='5.5' fill='white'/></mask></defs><g mask='url(%23m)'><rect x='29' y='44' width='9.5' height='46' rx='4.7'/><rect x='40' y='32' width='9.5' height='58' rx='4.7'/><rect x='51' y='35' width='9.5' height='55' rx='4.7'/><rect x='62' y='48' width='9' height='44' rx='4.5'/><path d='M29 80h42v24c0 13-6 19-9 26H40c-6-4-11-12-18-20-6-7-11-15-12-24 0-6 7-7 9-2 2 6 6 9 10 11z'/></g><path fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' d='M50 24V10M36 27l-5-12M64 27l5-12M24 36l-9-9M76 36l9-9'/><path d='M50.0 0.0L51.2 3.8L55.0 5.0L51.2 6.2L50.0 10.0L48.8 6.2L45.0 5.0L48.8 3.8z'/><path d='M12.0 54.0L13.5 58.5L18.0 60.0L13.5 61.5L12.0 66.0L10.5 61.5L6.0 60.0L10.5 58.5z'/><path d='M88.0 54.0L89.5 58.5L94.0 60.0L89.5 61.5L88.0 66.0L86.5 61.5L82.0 60.0L86.5 58.5z'/><path d='M88.0 110.0L89.5 114.5L94.0 116.0L89.5 117.5L88.0 122.0L86.5 117.5L82.0 116.0L86.5 114.5z'/></svg>") center / contain no-repeat;
+  --badge: rgb(20 8 10 / 86%);
+  --on-badge: #f3d38d;
+
+  --deal: var(--dye);
+  --deal-dark: var(--dye-dark);
+
+  --font-title: "Almendra", "Caudex", Georgia, serif;
+  --font-card: "Caudex", Georgia, serif;
+  --font-picker: "Almendra", "Caudex", Georgia, serif;
+  --button-radius: 5px;
+  --panel-radius: 6px;
+  --dialog-radius: 6px;
+
+  --pip-spades: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill-rule='evenodd' d='M50 0l14 17v41h22v14H60v11a12 12 0 1 1-20 0V72H14V58h22V17z'/></svg>");
+  --pip-hearts: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 6h72c1 32-11 50-29 55v16c14 2 21 8 21 17H22c0-9 7-15 21-17V61C25 56 13 38 14 6z'/></svg>");
+  --pip-clubs: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g transform='rotate(24 50 50)'><path d='M42 12h16v76a8 9 0 0 1-16 0z'/><path d='M38 66C18 64 8 48 10 28c18 4 30 18 28 38zM62 50c20-2 30-18 28-38-18 4-30 18-28 38zM50 16C42 10 42 0 50-8c8 8 8 18 0 24z'/></g></svg>");
+  --pip-diamonds: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill-rule='evenodd' d='M50 1a49 49 0 1 0 0 98 49 49 0 0 0 0-98zm0 10a39 39 0 1 1 0 78 39 39 0 0 1 0-78z'/><path d='M50.0 16.0L58.9 39.8L84.2 40.9L64.4 56.7L71.2 81.1L50.0 67.1L28.8 81.1L35.6 56.7L15.8 40.9L41.1 39.8z'/></svg>");
+
+  --arcana-sun: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.6'><circle cx='50' cy='50' r='23'/><path d='M44.7 22.5L50.0 3.0L55.3 22.5zM65.7 26.8L83.2 16.8L73.2 34.3zM77.5 44.7L97.0 50.0L77.5 55.3zM73.2 65.7L83.2 83.2L65.7 73.2zM55.3 77.5L50.0 97.0L44.7 77.5zM34.3 73.2L16.8 83.2L26.8 65.7zM22.5 55.3L3.0 50.0L22.5 44.7zM26.8 34.3L16.8 16.8L34.3 26.8z'/><path d='M61.5 22.3L65.7 12.1M77.7 38.5L87.9 34.3M77.7 61.5L87.9 65.7M61.5 77.7L65.7 87.9M38.5 77.7L34.3 87.9M22.3 61.5L12.1 65.7M22.3 38.5L12.1 34.3M38.5 22.3L34.3 12.1'/><path d='M39 46q4-4 8 0M53 46q4-4 8 0M50 47v8M42 60q8 6 16 0'/></svg>");
+  --arcana-moon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.6'><path d='M59 14a27 27 0 1 0 12 43c-9 1-14-3-15-8l-5-1 4-7c-2-10-1-19 4-27z'/><path d='M41 36q4-3 7 0M42 52q5 3 10 1'/><path d='M5 97V66h4v-5h5v5h5v-5h4v36M77 97V66h4v-5h5v5h5v-5h4v36M23 90q27-12 54 0'/><path d='M78.7 45.6L85.6 46.6M73.4 59.3L79.3 63.2M62.8 69.4L66.3 75.4M48.8 73.9L49.4 80.9M34.3 71.8L31.8 78.4M22.0 63.7L17.0 68.5M14.6 51.0L7.9 53.2M13.3 36.4L6.4 35.4M18.6 22.7L12.7 18.8M29.2 12.6L25.7 6.6M43.2 8.1L42.6 1.1M57.7 10.2L60.2 3.6M70.0 18.3L75.0 13.5M77.4 31.0L84.1 28.8'/></svg>");
+  --arcana-tower: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.6'><path d='M34 96V44h30v52M29 44h40v-9H29zM44 60h10v11H44zM14 96h72M30 25l5-12 7 7 7-10 7 10 8-6 2 12z'/><path stroke='none' fill='black' d='M96 2L74 24l8 3-14 16 26-22-8-3z'/><path d='M22 60l-6 8M20 76l-7 5M78 62l6 9M80 80l6 4M20 46l-5 2'/></svg>");
+  --arcana-star: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.6'><path fill='black' stroke='none' d='M50.0 6.0L54.9 28.1L74.0 16.0L61.9 35.1L84.0 40.0L61.9 44.9L74.0 64.0L54.9 51.9L50.0 74.0L45.1 51.9L26.0 64.0L38.1 44.9L16.0 40.0L38.1 35.1L26.0 16.0L45.1 28.1z'/><path fill='black' stroke='none' d='M14.0 9.0L16.5 15.5L23.0 18.0L16.5 20.5L14.0 27.0L11.5 20.5L5.0 18.0L11.5 15.5z'/><path fill='black' stroke='none' d='M86.0 9.0L88.5 15.5L95.0 18.0L88.5 20.5L86.0 27.0L83.5 20.5L77.0 18.0L83.5 15.5z'/><path fill='black' stroke='none' d='M14.0 52.0L16.3 57.7L22.0 60.0L16.3 62.3L14.0 68.0L11.7 62.3L6.0 60.0L11.7 57.7z'/><path fill='black' stroke='none' d='M86.0 52.0L88.3 57.7L94.0 60.0L88.3 62.3L86.0 68.0L83.7 62.3L78.0 60.0L83.7 57.7z'/><path d='M6 82q11-7 22 0t22 0 22 0 22 0M16 93q11-6 22 0t22 0 22 0'/></svg>");
+  --arcana-wheel: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.6'><circle cx='50' cy='50' r='44'/><circle cx='50' cy='50' r='31'/><circle cx='50' cy='50' r='9'/><path d='M59.0 50.0L81.0 50.0M56.4 56.4L71.9 71.9M50.0 59.0L50.0 81.0M43.6 56.4L28.1 71.9M41.0 50.0L19.0 50.0M43.6 43.6L28.1 28.1M50.0 41.0L50.0 19.0M56.4 43.6L71.9 28.1'/><path d='M84.3 56.8L89.2 57.8M79.1 69.4L83.3 72.2M69.4 79.1L72.2 83.3M56.8 84.3L57.8 89.2M43.2 84.3L42.2 89.2M30.6 79.1L27.8 83.3M20.9 69.4L16.7 72.2M15.7 56.8L10.8 57.8M15.7 43.2L10.8 42.2M20.9 30.6L16.7 27.8M30.6 20.9L27.8 16.7M43.2 15.7L42.2 10.8M56.8 15.7L57.8 10.8M69.4 20.9L72.2 16.7M79.1 30.6L83.3 27.8M84.3 43.2L89.2 42.2'/></svg>");
+  --arcana-world: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.6'><ellipse cx='50' cy='50' rx='29' ry='35'/><path d='M79.0 50.0q6.8 8.6 14.1 5.1M76.5 64.2q2.7 10.7 10.8 10.4M69.4 76.0q-1.8 10.8 5.6 13.9M59.0 83.3q-6.1 9.2 -0.5 15.0M47.0 84.8q-9.3 5.9 -6.6 13.5M35.5 80.3q-10.9 1.6 -11.5 9.6M26.5 70.6q-10.6 -3.0 -14.4 4.1M21.6 57.3q-8.5 -7.0 -14.9 -2.1M21.6 42.7q-4.9 -9.8 -12.7 -8.0M26.5 29.4q-0.5 -11.0 -8.4 -12.4M35.5 19.7q4.0 -10.2 -2.6 -14.8M47.0 15.2q7.9 -7.7 3.6 -14.6M59.0 16.7q10.3 -3.8 9.2 -11.8M69.4 24.0q11.0 0.7 13.3 -7.0M76.5 35.8q9.8 5.1 15.0 -1.0'/><path fill='black' stroke='none' d='M50.0 30.0L54.7 43.5L69.0 43.8L57.6 52.5L61.8 66.2L50.0 58.0L38.2 66.2L42.4 52.5L31.0 43.8L45.3 43.5z'/><path d='M43 12l14 6M57 12l-14 6M43 82l14 6M57 82l-14 6'/></svg>");
+}
+
+[data-theme="tarot"][data-x-symbols="cards"] {
+  --pip-spades: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 3c10 23 43 36 43 61 0 20-25 27-37 12 1 11 5 17 13 21H31c8-4 12-10 13-21C32 91 7 84 7 64 7 39 40 26 50 3z'/></svg>");
+  --pip-hearts: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 95C32 72 5 57 5 32 5 7 38 2 50 27 62 2 95 7 95 32c0 25-27 40-45 63z'/></svg>");
+  --pip-clubs: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='25' r='22'/><circle cx='26' cy='58' r='22'/><circle cx='74' cy='58' r='22'/><path d='M44 44h12c0 26 4 42 14 53H30c10-11 14-27 14-53z'/></svg>");
+  --pip-diamonds: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 2c8 19 20 34 34 48-14 14-26 29-34 48-8-19-20-34-34-48C30 36 42 21 50 2z'/></svg>");
+}
+
+/* ---- Cloth ---- */
+
+[data-theme="tarot"][data-x-cloth="black"] {
+  --cloth: #211b25;
+  --cloth-dark: #0f0c12;
+  --cloth-light: #3b3044;
+  --cloth-rgb: 15 12 18;
+  --dye: #47384f;
+  --dye-dark: #2c2232;
+  --dye-light: #5e4c68;
+  --back: #5b1826;
+}
+
+[data-theme="tarot"][data-x-cloth="violet"] {
+  --cloth: #33204e;
+  --cloth-dark: #1a0f2b;
+  --cloth-light: #533678;
+  --cloth-rgb: 26 15 43;
+  --dye: #573382;
+  --dye-dark: #3b2060;
+  --dye-light: #6e479e;
+  --back: #5b1826;
+}
+
+[data-theme="tarot"][data-x-cloth="moss"] {
+  --cloth: #24382a;
+  --cloth-dark: #101b13;
+  --cloth-light: #3b5842;
+  --cloth-rgb: 16 27 19;
+  --dye: #37573f;
+  --dye-dark: #243c2a;
+  --dye-light: #4a7053;
+  --back: #5b1826;
+}
+
+/* ---- Cards ---- */
+
+/* Black ink on cream, straight off the block. */
+[data-theme="tarot"][data-x-deck="woodcut"] {
+  --card-face: #f7efdc;
+  --card-line: #2c1b16;
+  --card-line-royal: #2c1b16;
+  --card-rule: rgb(44 27 22 / 70%);
+  --card-paper: #f7efdc;
+  --sky-sun: transparent;
+  --sky-moon: transparent;
+  --sky-tower: transparent;
+  --glow-ace: none;
+}
+
+[data-theme="tarot"][data-x-deck="gilt"] {
+  --card-face: radial-gradient(ellipse at 50% 40%, #2a2029, #151015 80%);
+  --card-line: #b98f45;
+  --card-line-royal: #d9ae5f;
+  --card-rule: rgb(226 184 102 / 50%);
+  --card-paper: #1a141a;
+  --spades: #efd9a4;
+  --clubs: #efd9a4;
+  --hearts: #ff8a76;
+  --diamonds: #ff8a76;
+  --clubs-four: #9fdc9a;
+  --diamonds-four: #93c5ff;
+  --art: #e2b866;
+  --sky-sun: transparent;
+  --sky-moon: transparent;
+  --sky-tower: transparent;
+  --glow-ace: radial-gradient(circle, rgb(226 184 102 / 20%), transparent 66%);
+}
+
+/* ---- Card backs ---- */
+
+[data-theme="tarot"][data-x-back="moth"] {
+  --back-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'><defs><mask id='m'><rect width='100' height='140' fill='white'/><g fill='black'><circle cx='23' cy='43' r='6'/><circle cx='77' cy='43' r='6'/><circle cx='36' cy='86' r='4'/><circle cx='64' cy='86' r='4'/></g><g fill='white'><circle cx='23' cy='43' r='2.6'/><circle cx='77' cy='43' r='2.6'/></g></mask></defs><g mask='url(%23m)'><path d='M48 52C42 30 20 20 3 28c2 24 18 38 45 40zM48 70c-16-2-26 6-23 20 2 10 1 20-5 28 16-3 27-20 28-40z'/><g transform='matrix(-1 0 0 1 100 0)'><path d='M48 52C42 30 20 20 3 28c2 24 18 38 45 40zM48 70c-16-2-26 6-23 20 2 10 1 20-5 28 16-3 27-20 28-40z'/></g></g><ellipse cx='50' cy='68' rx='3.6' ry='20'/><path fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' d='M49 48q-3-12-12-16M51 48q3-12 12-16'/><path d='M50 4a10 10 0 1 0 10 13A9 9 0 0 1 50 4z'/><path d='M50.0 121.0L51.7 126.3L57.0 128.0L51.7 129.7L50.0 135.0L48.3 129.7L43.0 128.0L48.3 126.3z'/></svg>") center / contain no-repeat;
+}
+
+[data-theme="tarot"][data-x-back="stars"] {
+  --back-mask-inset: 7%;
+  --back-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M20.0 11.0L21.2 17.0L26.4 13.6L23.0 18.8L29.0 20.0L23.0 21.2L26.4 26.4L21.2 23.0L20.0 29.0L18.8 23.0L13.6 26.4L17.0 21.2L11.0 20.0L17.0 18.8L13.6 13.6L18.8 17.0z'/><path d='M0.0 -6.0L1.5 -1.5L6.0 0.0L1.5 1.5L0.0 6.0L-1.5 1.5L-6.0 0.0L-1.5 -1.5z'/><path d='M40.0 -6.0L41.5 -1.5L46.0 0.0L41.5 1.5L40.0 6.0L38.5 1.5L34.0 0.0L38.5 -1.5z'/><path d='M0.0 34.0L1.5 38.5L6.0 40.0L1.5 41.5L0.0 46.0L-1.5 41.5L-6.0 40.0L-1.5 38.5z'/><path d='M40.0 34.0L41.5 38.5L46.0 40.0L41.5 41.5L40.0 46.0L38.5 41.5L34.0 40.0L38.5 38.5z'/></svg>") center / 17px;
+}
+
+/* ---- Pages ---- */
+
+/* Both fonts come in bold only; don't let the browser smear them bolder. */
+:root[data-theme="tarot"] {
+  font-synthesis: none;
+}
+
+:root[data-theme="tarot"] :is(h1, .leaderboard-page-topbar h2) {
+  color: var(--gilt);
+  letter-spacing: 0.02em;
+}
+
+:root[data-theme="tarot"] :is(.dialog-heading h2, .result-dialog h2, .game-name) {
+  font-family: var(--font-title);
+}
+
+:root[data-theme="tarot"] :is(.topbar, .leaderboard-page-topbar, .theme-page-bar) {
+  border-bottom: 3px double rgb(var(--gilt-rgb) / 55%);
+}
+
+:root[data-theme="tarot"] .quick-bar {
+  border-top: 3px double rgb(var(--gilt-rgb) / 55%);
+}
+
+/* Paper with a ruled border, like the cards. */
+:root[data-theme="tarot"] :is(dialog:not(.theme-page), .sk-card, .account-card, .theme-panel, .game-link) {
+  border: 1px solid #8b6a3a;
+  box-shadow:
+    inset 0 0 0 3px #f6ead0,
+    inset 0 0 0 4px rgb(139 106 58 / 55%),
+    0 10px 30px rgb(10 2 4 / 45%);
+}
+
+:root[data-theme="tarot"] .game-name {
+  font-size: 1.22rem;
+}
+
+:root[data-theme="tarot"] .game-icon {
+  filter: grayscale(1) sepia(0.75) contrast(1.1);
+}
+
+:root[data-theme="tarot"] .result-symbol {
+  color: var(--dye);
+}
+
+/* ---- Cards on the table ---- */
+
+:root[data-theme="tarot"] .playing-card:not(.card-back) {
+  background-origin: border-box;
+  box-shadow:
+    inset 0 0 0 2px var(--card-paper),
+    inset 0 0 0 3px var(--card-rule),
+    var(--card-shadow);
+}
+
+:root[data-theme="tarot"] .playing-card .corner {
+  left: 10%;
+  gap: 0.1em;
+}
+
+:root[data-theme="tarot"] .playing-card .corner .pip {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+/* The picture cards, when enough of the card shows. */
+:root[data-theme="tarot"] .playing-card:is([data-rank="K"], [data-rank="Q"], [data-rank="J"], [data-rank="A"])::before,
+:root[data-theme="tarot"] .playing-card:is([data-rank="K"], [data-rank="Q"], [data-rank="J"], [data-rank="A"])::after {
+  position: absolute;
+  inset: 37% 11% 7%;
+  content: "";
+}
+
+:root[data-theme="tarot"] .playing-card:is([data-rank="K"], [data-rank="Q"], [data-rank="J"])::before {
+  background: var(--sky);
+  border: 1px solid var(--art);
+}
+
+:root[data-theme="tarot"] .playing-card:is([data-rank="K"], [data-rank="Q"], [data-rank="J"], [data-rank="A"])::after {
+  background: var(--art);
+  -webkit-mask: var(--picture) center / contain no-repeat;
+  mask: var(--picture) center / contain no-repeat;
+}
+
+:root[data-theme="tarot"] .playing-card[data-rank="K"] {
+  --picture: var(--arcana-sun);
+  --sky: var(--sky-sun);
+}
+
+:root[data-theme="tarot"] .playing-card[data-rank="Q"] {
+  --picture: var(--arcana-moon);
+  --sky: var(--sky-moon);
+}
+
+:root[data-theme="tarot"] .playing-card[data-rank="J"] {
+  --picture: var(--arcana-tower);
+  --sky: var(--sky-tower);
+}
+
+:root[data-theme="tarot"] .playing-card:is([data-rank="K"], [data-rank="Q"], [data-rank="J"]) .suit-large {
+  display: none;
+}
+
+/* An Ace is its suit, shining. */
+:root[data-theme="tarot"] .playing-card[data-rank="A"] {
+  --picture: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.6'><path fill='black' stroke='none' d='M86.9 46.8L100.0 50.0L86.9 53.2zM85.3 61.1L96.2 69.1L82.8 67.1zM78.3 73.8L85.4 85.4L73.8 78.3zM67.1 82.8L69.1 96.2L61.1 85.3zM53.2 86.9L50.0 100.0L46.8 86.9zM38.9 85.3L30.9 96.2L32.9 82.8zM26.2 78.3L14.6 85.4L21.7 73.8zM17.2 67.1L3.8 69.1L14.7 61.1zM13.1 53.2L0.0 50.0L13.1 46.8zM14.7 38.9L3.8 30.9L17.2 32.9zM21.7 26.2L14.6 14.6L26.2 21.7zM32.9 17.2L30.9 3.8L38.9 14.7zM46.8 13.1L50.0 0.0L53.2 13.1zM61.1 14.7L69.1 3.8L67.1 17.2zM73.8 21.7L85.4 14.6L78.3 26.2zM82.8 32.9L96.2 30.9L85.3 38.9z'/><path d='M87.3 57.4L92.2 58.4M81.6 71.1L85.8 73.9M71.1 81.6L73.9 85.8M57.4 87.3L58.4 92.2M42.6 87.3L41.6 92.2M28.9 81.6L26.1 85.8M18.4 71.1L14.2 73.9M12.7 57.4L7.8 58.4M12.7 42.6L7.8 41.6M18.4 28.9L14.2 26.1M28.9 18.4L26.1 14.2M42.6 12.7L41.6 7.8M57.4 12.7L58.4 7.8M71.1 18.4L73.9 14.2M81.6 28.9L85.8 26.1M87.3 42.6L92.2 41.6'/></svg>");
+}
+
+:root[data-theme="tarot"] .playing-card[data-rank="A"]::before {
+  background: var(--glow-ace);
+}
+
+:root[data-theme="tarot"] .playing-card[data-rank="A"] .suit-large {
+  inset: 63% auto auto 50%;
+  font-size: calc(var(--card-width) * 0.5);
+  transform: translate(-50%, -50%);
+}
+
+:root[data-theme="tarot"] .playing-card:is(.is-covered, :has(~ .playing-card))::before,
+:root[data-theme="tarot"] .playing-card:is(.is-covered, :has(~ .playing-card))::after {
+  display: none;
+}
+
+:root[data-theme="tarot"] .card-slot::before {
+  background: rgb(var(--cloth-rgb) / 34%);
+  border: 1px solid rgb(var(--gilt-rgb) / 42%);
+}
+
+:root[data-theme="tarot"] :is(.empty-foundation, .empty-column)::after,
+:root[data-theme="tarot"] .foundation-start-rank {
+  color: rgb(var(--gilt-rgb) / 48%);
+}
+
+:root[data-theme="tarot"] .build-info {
+  padding: 1px 6px;
+  color: rgb(var(--on-table-rgb) / 72%);
+  background: rgb(var(--cloth-rgb) / 60%);
+  border-radius: 4px;
+}
+
+/* ---- The table ---- */
+
+/* The wheel, printed on the cloth. */
+:root[data-theme="tarot"] .theme-scene::before {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  width: min(128vw, 96vh);
+  aspect-ratio: 1;
+  content: "";
+  background: rgb(var(--gilt-rgb) / 15%);
+  transform: translate(-50%, -50%);
+  --wheel: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><circle cx='200' cy='200' r='196'/><circle cx='200' cy='200' r='188'/><circle cx='200' cy='200' r='146'/><circle cx='200' cy='200' r='140'/><circle cx='200' cy='200' r='52'/><path d='M346.0 200.0L388.0 200.0M326.4 273.0L362.8 294.0M273.0 326.4L294.0 362.8M200.0 346.0L200.0 388.0M127.0 326.4L106.0 362.8M73.6 273.0L37.2 294.0M54.0 200.0L12.0 200.0M73.6 127.0L37.2 106.0M127.0 73.6L106.0 37.2M200.0 54.0L200.0 12.0M273.0 73.6L294.0 37.2M326.4 127.0L362.8 106.0'/><path d='M200.0 62.0L231.7 145.0L319.5 131.0L263.5 200.0L319.5 269.0L231.7 255.0L200.0 338.0L168.3 255.0L80.5 269.0L136.5 200.0L80.5 131.0L168.3 145.0z'/><path d='M269.0 80.5L255.0 168.3L338.0 200.0L255.0 231.7L269.0 319.5L200.0 263.5L131.0 319.5L145.0 231.7L62.0 200.0L145.0 168.3L131.0 80.5L200.0 136.5z'/><path d='M255.3 208.8L281.1 221.7L252.3 220.1zM243.5 235.2L259.4 259.4L235.2 243.5zM220.1 252.3L221.7 281.1L208.8 255.3zM191.2 255.3L178.3 281.1L179.9 252.3zM164.8 243.5L140.6 259.4L156.5 235.2zM147.7 220.1L118.9 221.7L144.7 208.8zM144.7 191.2L118.9 178.3L147.7 179.9zM156.5 164.8L140.6 140.6L164.8 156.5zM179.9 147.7L178.3 118.9L191.2 144.7zM208.8 144.7L221.7 118.9L220.1 147.7zM235.2 156.5L259.4 140.6L243.5 164.8zM252.3 179.9L281.1 178.3L255.3 191.2z'/><circle cx='200' cy='200' r='40'/><path d='M168 200q32-30 64 0-32 30-64 0z'/><circle cx='200' cy='200' r='9'/><g transform='translate(243 39) scale(.8)'><path d='M0 14V-4q-2-12-10-8M0-4q2-12 10-8'/></g><g transform='translate(318 82) scale(.8)'><circle cy='5' r='8'/><path d='M-10-12q3 9 10 9t10-9'/></g><g transform='translate(361 157) scale(.8)'><path d='M-9-12h18M-9 12h18M-4-12v24M4-12v24'/></g><g transform='translate(361 243) scale(.8)'><path d='M-11-3q11-10 22-2M11 3q-11 10-22 2'/><circle cx='-7' r='3'/><circle cx='7' r='3'/></g><g transform='translate(318 318) scale(.8)'><circle cx='-6' cy='4' r='5'/><path d='M-2 1q-8-14 3-14t5 12q-2 14 6 12'/></g><g transform='translate(243 361) scale(.8)'><path d='M-11-9v18M-11-6q6-6 7 0v15M-4-6q6-6 7 0v13q2 6 8 4M3-3q8-5 7 3t-9 11'/></g><g transform='translate(157 361) scale(.8)'><path d='M-11 10h22M-11 3h7q-6-14 4-14t4 14h7'/></g><g transform='translate(82 318) scale(.8)'><path d='M-11-9v16M-11-6q6-6 7 0v13M-4-6q6-6 7 0v11q0 6 8 6M8 6l4 5-5 3'/></g><g transform='translate(39 243) scale(.8)'><path d='M-10 11L10-10M0-11h11V0M-8-2l9 9'/></g><g transform='translate(39 157) scale(.8)'><path d='M-11-10q6 0 6 8v9M-5-4q7-8 8 2v7q0 8-6 9'/><circle cx='7' cy='5' r='4'/></g><g transform='translate(82 82) scale(.8)'><path d='M-12-3l5-4 5 4 5-4 5 4 4-4M-12 7l5-4 5 4 5-4 5 4 4-4'/></g><g transform='translate(157 39) scale(.8)'><path d='M-8-12q8 12 0 24M8-12q-8 12 0 24M-9 0H9'/></g></svg>");
+  -webkit-mask: var(--wheel) center / contain no-repeat;
+  mask: var(--wheel) center / contain no-repeat;
+}
+
+/* Candles at both ends, clear of the version number in the corner. */
+:root[data-theme="tarot"] .theme-scene::after {
+  position: absolute;
+  inset: auto 0 var(--bar-height);
+  height: min(19vh, 150px);
+  content: "";
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'><path fill='%23e9d8b0' d='M6 56q11.0 -5 22 0V134H6z'/><path fill='%23cbb383' d='M20.96 55q5 0 7.04 1V134H20.96z'/><path fill='%23f6e9c8' d='M6 56q11.0 -5 22 0c0 6-2 10-3 16-1 5-4 4-4 0 0-5-3-6-4-2-1 8-4 9-5 2-1-6-4-5-4-1z'/><path stroke='%233a241a' stroke-width='2' d='M17.0 53v-7'/><path fill='%23ffb545' d='M17.0 20c8 12 9 26 0 29-9-3-8-17 0-29z'/><path fill='%23fff3c4' d='M17.0 32c4 7 4 14 0 16-4-2-4-9 0-16z'/><path fill='%23e9d8b0' d='M34 86q11.0 -5 22 0V134H34z'/><path fill='%23cbb383' d='M48.96 85q5 0 7.04 1V134H48.96z'/><path fill='%23f6e9c8' d='M34 86q11.0 -5 22 0c0 6-2 10-3 16-1 5-4 4-4 0 0-5-3-6-4-2-1 8-4 9-5 2-1-6-4-5-4-1z'/><path stroke='%233a241a' stroke-width='2' d='M45.0 83v-7'/><path fill='%23ffb545' d='M45.0 50c8 12 9 26 0 29-9-3-8-17 0-29z'/><path fill='%23fff3c4' d='M45.0 62c4 7 4 14 0 16-4-2-4-9 0-16z'/><path fill='%23e9d8b0' d='M62 110q11.0 -5 22 0V134H62z'/><path fill='%23cbb383' d='M76.96000000000001 109q5 0 7.04 1V134H76.96000000000001z'/><path fill='%23f6e9c8' d='M62 110q11.0 -5 22 0c0 6-2 10-3 16-1 5-4 4-4 0 0-5-3-6-4-2-1 8-4 9-5 2-1-6-4-5-4-1z'/><path stroke='%233a241a' stroke-width='2' d='M73.0 107v-7'/><path fill='%23ffb545' d='M73.0 74c8 12 9 26 0 29-9-3-8-17 0-29z'/><path fill='%23fff3c4' d='M73.0 86c4 7 4 14 0 16-4-2-4-9 0-16z'/><path fill='%23120a0c' fill-opacity='.45' d='M0 130h140v10H0z'/></svg>") left bottom / auto 100% no-repeat,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'><path fill='%23e9d8b0' d='M112 72q11.0 -5 22 0V134H112z'/><path fill='%23cbb383' d='M126.96000000000001 71q5 0 7.04 1V134H126.96000000000001z'/><path fill='%23f6e9c8' d='M112 72q11.0 -5 22 0c0 6-2 10-3 16-1 5-4 4-4 0 0-5-3-6-4-2-1 8-4 9-5 2-1-6-4-5-4-1z'/><path stroke='%233a241a' stroke-width='2' d='M123.0 69v-7'/><path fill='%23ffb545' d='M123.0 36c8 12 9 26 0 29-9-3-8-17 0-29z'/><path fill='%23fff3c4' d='M123.0 48c4 7 4 14 0 16-4-2-4-9 0-16z'/><path fill='%23e9d8b0' d='M84 102q11.0 -5 22 0V134H84z'/><path fill='%23cbb383' d='M98.96000000000001 101q5 0 7.04 1V134H98.96000000000001z'/><path fill='%23f6e9c8' d='M84 102q11.0 -5 22 0c0 6-2 10-3 16-1 5-4 4-4 0 0-5-3-6-4-2-1 8-4 9-5 2-1-6-4-5-4-1z'/><path stroke='%233a241a' stroke-width='2' d='M95.0 99v-7'/><path fill='%23ffb545' d='M95.0 66c8 12 9 26 0 29-9-3-8-17 0-29z'/><path fill='%23fff3c4' d='M95.0 78c4 7 4 14 0 16-4-2-4-9 0-16z'/><path fill='%23120a0c' fill-opacity='.45' d='M0 130h140v10H0z'/></svg>") right 46px bottom / auto 100% no-repeat;
+}
+
+/* The first two pieces are the light they give. */
+:root[data-theme="tarot"] .theme-scene > i:nth-child(-n + 2) {
+  bottom: calc(var(--bar-height) - 9vh);
+  left: max(-90px, -16vh);
+  width: min(300px, 62vh);
+  height: min(340px, 62vh);
+  background: radial-gradient(closest-side, rgb(255 176 74 / 40%), rgb(255 150 60 / 12%) 55%, transparent);
+}
+
+:root[data-theme="tarot"] .theme-scene > i:nth-child(2) {
+  right: max(-70px, -10vh);
+  left: auto;
+}
+
+/* The rest is dust in it. */
+:root[data-theme="tarot"] .theme-scene > i:nth-child(n + 3) {
+  top: calc(34% + var(--b) * 62%);
+  left: calc(var(--a) * 100%);
+  width: calc(1.5px + var(--c) * 2px);
+  height: calc(1.5px + var(--c) * 2px);
+  background: #ffd894;
+  border-radius: 50%;
+  opacity: calc(0.2 + var(--c) * 0.4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="tarot"][data-x-motion="on"] .theme-scene > i:nth-child(-n + 2) {
+    animation: tarot-flicker 5.3s ease-in-out infinite;
+  }
+
+  :root[data-theme="tarot"][data-x-motion="on"] .theme-scene > i:nth-child(2) {
+    animation-duration: 6.7s;
+    animation-delay: -2.1s;
+  }
+
+  :root[data-theme="tarot"][data-x-motion="on"] .theme-scene > i:nth-child(n + 3) {
+    animation: tarot-dust calc(12s + var(--c) * 14s) linear calc(var(--b) * -24s) infinite;
+  }
+}
+
+@keyframes tarot-flicker {
+  12% {
+    opacity: 0.82;
+    transform: scale(0.97);
+  }
+
+  19% {
+    opacity: 1;
+  }
+
+  41% {
+    opacity: 0.72;
+    transform: scale(0.95) translateX(2px);
+  }
+
+  47%,
+  70% {
+    opacity: 0.96;
+  }
+
+  78% {
+    opacity: 0.8;
+    transform: scale(0.98) translateX(-2px);
+  }
+}
+
+@keyframes tarot-dust {
+  0% {
+    opacity: 0;
+  }
+
+  20%,
+  70% {
+    opacity: 0.55;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc((var(--a) - 0.5) * 90px), -32vh);
+  }
+}
+
+/* ---- A win: three cards turned over (lib/fortune.js) ---- */
+
+.fortune {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  gap: clamp(10px, 3vw, 22px);
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0 12px calc(var(--bar-height) + 5vh);
+  overflow: hidden;
+  background: none;
+  border: 0;
+  pointer-events: none;
+  transition: opacity 450ms;
+  perspective: 900px;
+}
+
+.fortune-card {
+  position: relative;
+  width: clamp(76px, 26vw, 150px);
+  max-width: 24vh;
+  aspect-ratio: 5 / 8;
+  transform-style: preserve-3d;
+  animation:
+    fortune-deal 620ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--turn) * 170ms) both,
+    fortune-turn 720ms cubic-bezier(0.4, 0, 0.3, 1) calc(760ms + var(--turn) * 420ms) both;
+}
+
+.fortune-card > div {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  backface-visibility: hidden;
+}
+
+.fortune-card > .card-back {
+  background: var(--back-image), var(--back);
+  border: var(--back-line);
+  box-shadow: var(--back-inset), var(--back-shadow);
+}
+
+.fortune-front {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 7px 5px;
+  color: var(--art);
+  background: var(--card-face);
+  border: 1px solid var(--card-line);
+  box-shadow:
+    inset 0 0 0 3px var(--card-paper),
+    inset 0 0 0 4px var(--card-rule),
+    0 8px 26px rgb(10 2 4 / 60%);
+  transform: rotateY(180deg);
+}
+
+.fortune-front i {
+  flex: 1;
+  margin: 2px;
+  background: var(--art);
+  -webkit-mask: var(--picture) center / 92% no-repeat;
+  mask: var(--picture) center / 92% no-repeat;
+}
+
+.fortune-front span {
+  padding-top: 2px;
+  font: 700 clamp(0.8rem, 3.6vw, 1.15rem) / 1.2 var(--font-title);
+  text-align: center;
+  white-space: nowrap;
+  border-top: 1px solid var(--card-rule);
+}
+
+/* No fading here: it would flatten the turn. */
+@keyframes fortune-deal {
+  from {
+    translate: 0 70vh;
+    rotate: calc((var(--turn) - 1) * 24deg);
+  }
+
+  to {
+    rotate: calc((var(--turn) - 1) * 5deg);
+  }
+}
+
+@keyframes fortune-turn {
+  50% {
+    scale: 1.12;
+  }
+
+  to {
+    transform: rotateY(180deg);
+  }
+}

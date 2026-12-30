@@ -1,0 +1,415 @@
+/*
+ * What a theme can change, as custom properties, with the Classic look as the defaults.
+ * Every page loads this first. A theme (lib/themes/<id>.css) overrides these tokens on
+ * [data-theme="<id>"], then adds its own rules on :root[data-theme="<id>"] for anything
+ * that's more than a color, font or texture.
+ *
+ * Tokens sit on [data-theme] as well as :root so each preview tile in the Themes page
+ * can carry its own theme inside a page that's wearing another. Names ending in -rgb hold
+ * bare channels, for rgb(var(--name) / 40%).
+ */
+
+:root,
+[data-theme] {
+  color-scheme: light;
+
+  /* The table and what's written on it. */
+  --felt: #18563d;
+  --felt-dark: #103d2c;
+  --felt-light: #216d4e;
+  --table: radial-gradient(circle at 50% -10%, var(--felt-light), transparent 52%), var(--felt);
+  --on-table: #ffffff;
+  --on-table-rgb: 255 255 255;
+  --shade-rgb: 0 0 0;
+  --topbar: rgb(8 37 26 / 58%);
+  --topbar-shadow: 0 2px 15px rgb(0 0 0 / 15%);
+  --bar: var(--felt-dark);
+  --on-bar: var(--on-table);
+  --scrim-rgb: 4 24 17;
+  --peek-rgb: 8 48 34;
+
+  /* Highlights: hints, selection, drop targets, focus. */
+  --gold: #e8c46b;
+  --gold-rgb: 232 196 107;
+
+  /* Buttons that act, and links into the app. */
+  --accent: var(--felt);
+  --accent-dark: var(--felt-dark);
+  --accent-light: var(--felt-light);
+  --accent-soft: #dfece5;
+  --accent-off: #8aa99b;
+  --on-accent: #ffffff;
+  --danger: #b92f3d;
+  --danger-dark: #8f2430;
+  --danger-hover: #9e2935;
+
+  /* Menus, dialogs and cards of text. */
+  --panel: #fffdf8;
+  --panel-alt: #f3eee3;
+  --panel-head: #ebe4d4;
+  --panel-line: #ece5d6;
+  --panel-ink: #19201d;
+  --panel-ink-rgb: 0 0 0;
+  --panel-mute: #4f5753;
+  /* Accent-colored text on a panel. */
+  --panel-accent: var(--accent-dark);
+  --panel-link: var(--accent);
+  --field: #ffffff;
+  --button: #f1ecdf;
+  --button-hover: #e9e1d2;
+  --button-line: #ddd5c4;
+  --button-on: #e4dbd0;
+  --button-on-hover: #ddd4c6;
+  --button-on-line: #c9bea6;
+  --outline: #a99f8c;
+  /* The corners you can pick in Options' little phone. Has to show against --panel. */
+  --deck-spot: var(--button-line);
+  --spot-hover: #cfc6b3;
+  --toggle-off: #d8d1c2;
+
+  /* The picker's game links, and other cream paper. */
+  --cream: #f7f1e5;
+  --ink: #19201d;
+  --ink-rgb: 25 32 29;
+  --ink-accent: var(--felt-dark);
+  --red: #b92f3d;
+
+  /* Card faces. */
+  --card-face: linear-gradient(145deg, #fff 0%, var(--cream) 100%);
+  --card-face-royal: linear-gradient(145deg, #fffaf0 0%, #f2e2bd 100%);
+  --card-line: rgb(0 0 0 / 18%);
+  --card-line-royal: rgb(160 120 40 / 45%);
+  --card-shadow: 0 3px 7px rgb(0 0 0 / 24%);
+  --card-radius: clamp(5px, 1.2vw, 9px);
+  --slot-radius: clamp(4px, 1.1vw, 8px);
+  --clubs-four: #1b7a43;
+  --diamonds-four: #1f5fb0;
+  --spades: var(--ink);
+  --hearts: var(--red);
+  --clubs: var(--ink);
+  --diamonds: var(--red);
+
+  /* Card backs: a pattern over a color, in a border with an inner line. */
+  --back: #173e78;
+  --back-mark: #315b98;
+  --back-edge: #f3e9d5;
+  --back-line: 4px solid var(--back-edge);
+  --back-inset: inset 0 0 0 2px var(--back);
+  --back-shadow: 0 3px 7px rgb(0 0 0 / 24%);
+  --back-image:
+    linear-gradient(30deg, var(--back-mark) 12%, transparent 12.5%, transparent 87%, var(--back-mark) 87.5%),
+    linear-gradient(150deg, var(--back-mark) 12%, transparent 12.5%, transparent 87%, var(--back-mark) 87.5%),
+    linear-gradient(30deg, var(--back-mark) 12%, transparent 12.5%, transparent 87%, var(--back-mark) 87.5%),
+    linear-gradient(150deg, var(--back-mark) 12%, transparent 12.5%, transparent 87%, var(--back-mark) 87.5%);
+  --back-position: 0 0, 0 0, 12px 21px, 12px 21px;
+  --back-size: 24px 42px;
+  /* Or drawn over that with a mask, so one drawing takes any color: set the first to "". */
+  --back-mask-on: none;
+  --back-mask: none;
+  --back-mask-inset: 0;
+  --badge: rgb(0 0 0 / 64%);
+  --on-badge: #ffffff;
+
+  /* The board's own New game button, after a deal ends. */
+  --deal: #315b98;
+  --deal-dark: #173e78;
+
+  /* Type: titles, card ranks, game text, the picker's text, fine print. */
+  --font-title: Georgia, "Times New Roman", serif;
+  --font-card: Georgia, "Times New Roman", serif;
+  --font-ui:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-picker: Georgia, "Times New Roman", ui-serif, serif;
+  --font-fine: ui-sans-serif, system-ui, sans-serif;
+
+  /* Shape of buttons, dialogs and panels. */
+  --button-radius: 9px;
+  --panel-radius: 14px;
+  --dialog-radius: 16px;
+  --pill-radius: 999px;
+}
+
+/* Two classes deep, to outrank the plain .card-slot rules in each game's stylesheet. */
+.card-slot.card-back,
+.playing-card.card-back,
+.tp-back {
+  background-color: var(--back);
+  background-image: var(--back-image);
+  background-position: var(--back-position);
+  background-size: var(--back-size);
+  border: var(--back-line);
+  box-shadow: var(--back-inset), var(--back-shadow);
+}
+
+.playing-card.suit-spades,
+.mini-card.suit-spades {
+  color: var(--spades);
+}
+
+.playing-card.suit-hearts,
+.mini-card.suit-hearts {
+  color: var(--hearts);
+}
+
+.playing-card.suit-clubs,
+.mini-card.suit-clubs {
+  color: var(--clubs);
+}
+
+.playing-card.suit-diamonds,
+.mini-card.suit-diamonds {
+  color: var(--diamonds);
+}
+
+/* ---- Room a theme's own bars take from the board ---- */
+
+:root {
+  /* A bar along the bottom, and anything extra at the top. Plain px: games read them. */
+  --bar-height: 0px;
+  --head-room: 0px;
+  /* What's left of the screen for a board to size its cards by. */
+  --board-vh: calc(100svh - var(--bar-height) - var(--head-room));
+}
+
+body {
+  padding-bottom: var(--bar-height);
+}
+
+/* ---- Quick buttons: New, Hint and Undo along the bottom (lib/theme.js adds them) ---- */
+
+.quick-bar {
+  display: none;
+}
+
+:root.has-quick-bar[data-x-bar="on"],
+:root[data-x-bar="on"] .theme-page {
+  --bar-height: 64px;
+}
+
+:root[data-x-bar="on"] .quick-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  height: var(--bar-height);
+  padding: 4px 12px;
+  background: var(--bar);
+  border-top: 1px solid rgb(var(--on-table-rgb) / 12%);
+}
+
+.quick-bar button {
+  display: flex;
+  flex: 0 1 150px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  color: var(--on-bar);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: none;
+  border: 0;
+  border-radius: var(--button-radius);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.quick-bar button:hover {
+  background: rgb(var(--on-table-rgb) / 9%);
+}
+
+.quick-bar button[aria-disabled="true"] {
+  opacity: 0.38;
+}
+
+.quick-bar button:focus-visible {
+  outline-offset: -3px;
+}
+
+.quick-bar svg,
+.palette-button svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.quick-bar svg .fill,
+.palette-button svg .fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+:root .build-info {
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--bar-height));
+}
+
+/* A phone on its side has no height to spare; the menu has the same buttons. */
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+  :root.has-quick-bar[data-x-bar="on"],
+  :root[data-x-bar="on"] .theme-page {
+    --bar-height: 0px;
+  }
+
+  :root[data-x-bar="on"] .quick-bar {
+    display: none;
+  }
+}
+
+/* Opens the Themes page. Games keep it in the menu, unless a theme gives it a place. */
+.palette-button {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.score ~ .palette-button {
+  display: none;
+}
+
+/* ---- The backdrop behind the board (lib/theme.js, for themes with a scene) ---- */
+
+.theme-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.theme-scene > i {
+  position: absolute;
+  display: block;
+}
+
+/* ---- Card backs drawn with a mask, so one drawing takes any color ---- */
+
+.card-back,
+.tp-back {
+  position: relative;
+}
+
+.card-back::after,
+.tp-back::after {
+  position: absolute;
+  inset: var(--back-mask-inset);
+  content: var(--back-mask-on);
+  background: var(--back-mark);
+  border-radius: inherit;
+  -webkit-mask: var(--back-mask);
+  mask: var(--back-mask);
+}
+
+/* ---- Suits drawn by the theme instead of the font ---- */
+
+.suit-spades {
+  --pip: var(--pip-spades);
+}
+
+.suit-hearts {
+  --pip: var(--pip-hearts);
+}
+
+.suit-clubs {
+  --pip: var(--pip-clubs);
+}
+
+.suit-diamonds {
+  --pip: var(--pip-diamonds);
+}
+
+:root[data-pips] :is(.playing-card, .mini-card) .pip,
+:root[data-pips] .playing-card .suit-large {
+  position: relative;
+  display: inline-block;
+  align-self: center;
+  width: 0.78em;
+  height: 0.78em;
+  overflow: hidden;
+  -webkit-text-fill-color: transparent;
+}
+
+:root[data-pips] .playing-card .suit-large {
+  position: absolute;
+}
+
+:root[data-pips] :is(.playing-card, .mini-card) .pip::before,
+:root[data-pips] .playing-card .suit-large::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: currentColor;
+  -webkit-mask: var(--pip) center / contain no-repeat;
+  mask: var(--pip) center / contain no-repeat;
+}
+
+/* An empty foundation's suit. Escaped: a stylesheet can be read as something other than UTF-8. */
+.empty-foundation[data-suit="\2660"] {
+  --pip: var(--pip-spades);
+}
+
+.empty-foundation[data-suit="\2665"] {
+  --pip: var(--pip-hearts);
+}
+
+.empty-foundation[data-suit="\2663"] {
+  --pip: var(--pip-clubs);
+}
+
+.empty-foundation[data-suit="\2666"] {
+  --pip: var(--pip-diamonds);
+}
+
+:root[data-pips] .card-slot.empty-foundation::after {
+  content: "";
+  background: currentColor;
+  -webkit-mask: var(--pip) center / calc(var(--card-width) * 0.44) auto no-repeat;
+  mask: var(--pip) center / calc(var(--card-width) * 0.44) auto no-repeat;
+}
+
+/* ---- Four suit colors, in any theme ---- */
+
+/* Said twice to outrank a theme's own option rules, which come later. */
+[data-theme][data-x-suits="four"][data-x-suits] {
+  --clubs: var(--clubs-four);
+  --diamonds: var(--diamonds-four);
+}
+
+/* ---- Centered faces: rank over suit, for a theme or option that asks for them ---- */
+
+/* Cards under another card only show an edge, so they keep their corner. */
+:root[data-x-face="center"]
+  .playing-card:not(
+    .is-covered,
+    :has(~ .playing-card),
+    .waste-card-wrap:not(:last-child) > *,
+    .row-preview-card:not(:last-child) > *
+  )
+  .corner {
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08em;
+  font-size: calc(var(--card-width) * 0.46);
+}
+
+:root[data-x-face="center"]
+  .playing-card:not(
+    .is-covered,
+    :has(~ .playing-card),
+    .waste-card-wrap:not(:last-child) > *,
+    .row-preview-card:not(:last-child) > *
+  )
+  .suit-large {
+  display: none;
+}

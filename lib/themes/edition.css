@@ -1,0 +1,303 @@
+/*
+ * Daily Edition: the games page. Black ink and one spot of red on newsprint, rules instead
+ * of boxes, and hard offset shadows like a slightly mis-registered plate.
+ */
+
+@font-face {
+  font-family: "UnifrakturCook";
+  src: url("../fonts/unifrakturcook.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Old Standard TT";
+  src: url("../fonts/old-standard.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+[data-theme="edition"] {
+  --press: #1f1c18;
+  --press-rgb: 31 28 24;
+  --stock: #efe9dc;
+  --stock-rgb: 239 233 220;
+  --sheet: #fbf8ef;
+
+  --felt: var(--stock);
+  --felt-dark: var(--press);
+  --felt-light: var(--sheet);
+  /* The faint tooth of cheap paper. */
+  --table:
+    radial-gradient(rgb(var(--press-rgb) / 7%) 0.6px, transparent 0.9px) 0 0 / 5px 5px,
+    radial-gradient(rgb(var(--press-rgb) / 5%) 0.6px, transparent 0.9px) 2px 3px / 7px 7px,
+    var(--stock);
+  --on-table: var(--press);
+  --on-table-rgb: var(--press-rgb);
+  --shade-rgb: var(--press-rgb);
+  --topbar: transparent;
+  --topbar-shadow: none;
+  --bar: var(--stock);
+  --scrim-rgb: 52 47 40;
+  --peek-rgb: var(--stock-rgb);
+  --gold: #c1121f;
+  --gold-rgb: 193 18 31;
+
+  --accent: var(--press);
+  --accent-dark: var(--press);
+  --accent-light: #4a443b;
+  --accent-soft: rgb(var(--press-rgb) / 10%);
+  --accent-off: #a49c8e;
+  --on-accent: var(--sheet);
+  --danger: #b3131f;
+  --danger-dark: #b3131f;
+  --danger-hover: #93101a;
+
+  --panel: var(--sheet);
+  --panel-alt: var(--stock);
+  --panel-head: var(--stock);
+  --panel-line: rgb(var(--press-rgb) / 24%);
+  --panel-ink: var(--press);
+  --panel-ink-rgb: var(--press-rgb);
+  --panel-mute: #5a5348;
+  --field: var(--sheet);
+  --button: transparent;
+  --button-hover: rgb(var(--press-rgb) / 8%);
+  --button-line: var(--press);
+  --button-on: rgb(var(--press-rgb) / 10%);
+  --button-on-hover: rgb(var(--press-rgb) / 14%);
+  --button-on-line: var(--press);
+  --outline: var(--press);
+  --deck-spot: rgb(var(--press-rgb) / 22%);
+  --spot-hover: rgb(var(--press-rgb) / 36%);
+  --toggle-off: #c3bbab;
+
+  --cream: var(--sheet);
+  --ink: var(--press);
+  --ink-rgb: var(--press-rgb);
+  --ink-accent: var(--press);
+  --red: #b3131f;
+  --clubs-four: #1f6b3a;
+  --diamonds-four: #1c4f94;
+
+  --card-face: var(--sheet);
+  --card-face-royal: var(--stock);
+  --card-line: var(--press);
+  --card-line-royal: var(--press);
+  --card-shadow: 2px 2px 0 rgb(var(--press-rgb) / 30%);
+  --card-radius: 3px;
+  --slot-radius: 2px;
+
+  --back: var(--sheet);
+  --back-mark: var(--press);
+  /* Dots that swell toward the middle: a photo too dark to make out. */
+  --back-image:
+    radial-gradient(circle at 50% 50%, transparent 20%, var(--sheet) 92%),
+    radial-gradient(circle, var(--back-mark) 34%, transparent 40%),
+    radial-gradient(circle, var(--back-mark) 34%, transparent 40%);
+  --back-position: 50% 50%, 0 0, 2.5px 2.5px;
+  --back-size: 100% 100%, 5px 5px, 5px 5px;
+  --back-line: 1px solid var(--press);
+  --back-inset: inset 0 0 0 3px var(--sheet), inset 0 0 0 4px var(--press);
+  --back-shadow: var(--card-shadow);
+  --badge: var(--press);
+  --on-badge: var(--sheet);
+
+  --deal: var(--press);
+  --deal-dark: var(--press);
+
+  --font-title: "Old Standard TT", "Times New Roman", serif;
+  --font-card: "Old Standard TT", "Times New Roman", serif;
+  --font-ui: Georgia, "Times New Roman", ui-serif, serif;
+  --font-picker: Georgia, "Times New Roman", ui-serif, serif;
+  --font-fine: Georgia, "Times New Roman", ui-serif, serif;
+  --button-radius: 0px;
+  --panel-radius: 0px;
+  --dialog-radius: 0px;
+  --pill-radius: 0px;
+}
+
+[data-theme="edition"][data-x-paper="salmon"] {
+  --stock: #f6d9c4;
+  --stock-rgb: 246 217 196;
+  --sheet: #fff1e5;
+}
+
+[data-theme="edition"][data-x-paper="late"] {
+  color-scheme: dark;
+  --press: #e9e2d3;
+  --press-rgb: 233 226 211;
+  --stock: #1d1c1a;
+  --stock-rgb: 29 28 26;
+  --sheet: #2a2825;
+  --scrim-rgb: 0 0 0;
+  --gold: #ff7d74;
+  --gold-rgb: 255 125 116;
+  --accent-light: #ffffff;
+  --accent-off: #7b7568;
+  --danger: #ff7d74;
+  --danger-dark: #ff7d74;
+  --danger-hover: #ff9a92;
+  --panel-mute: #bdb5a5;
+  --toggle-off: #57524a;
+  --red: #ff7d74;
+  --clubs-four: #86d49a;
+  --diamonds-four: #8fbcff;
+  --card-shadow: 2px 2px 0 #000;
+}
+
+[data-theme="edition"][data-x-back="columns"] {
+  --back-image:
+    linear-gradient(90deg, transparent 46%, var(--sheet) 46% 54%, transparent 54%),
+    repeating-linear-gradient(180deg, var(--back-mark) 0 1px, transparent 1px 3px, var(--back-mark) 3px 4px, transparent 4px 7px, var(--back-mark) 7px 8.5px, transparent 8.5px 11px);
+  --back-position: 50% 0;
+  --back-size: 100% 100%;
+}
+
+[data-theme="edition"][data-x-back="crossword"] {
+  --back-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50' shape-rendering='crispEdges'><g fill='%238a8375'><path d='M0 0h10v10H0zM30 0h10v10H30zM20 10h10v10H20zM0 30h10v10H0zM40 20h10v10H40zM10 40h10v10H10zM30 30h10v10H30z'/></g><path d='M0 .5h50M0 10.5h50M0 20.5h50M0 30.5h50M0 40.5h50M.5 0v50M10.5 0v50M20.5 0v50M30.5 0v50M40.5 0v50' stroke='%238a8375'/></svg>");
+  --back-position: 50% 50%;
+  --back-size: 30px;
+}
+
+/* ---- The masthead ---- */
+
+:root[data-theme="edition"] :is(.topbar, .leaderboard-page-topbar) {
+  margin-inline: var(--topbar-inline);
+  padding-inline: 0;
+  border-bottom: 4px double var(--press);
+}
+
+:root[data-theme="edition"] :is(h1, .leaderboard-page-topbar h2) {
+  font-family: "UnifrakturCook", var(--font-title);
+  font-size: clamp(1.45rem, 6vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+:root[data-theme="edition"] .icon-button {
+  color: var(--press);
+}
+
+:root[data-theme="edition"] .score {
+  padding-inline: 0;
+  color: var(--press);
+  background: none;
+  border: 0;
+}
+
+:root[data-theme="edition"] .score > span:first-child {
+  font-size: 0.8rem;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---- The front page: stories between rules, not cards ---- */
+
+:root[data-theme="edition"] .lede {
+  font-size: 0.95rem;
+  font-style: italic;
+}
+
+:root[data-theme="edition"] .game-list {
+  gap: 0;
+  border-top: 1px solid var(--press);
+}
+
+:root[data-theme="edition"] .game-link {
+  padding-inline: 2px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--press);
+  box-shadow: none;
+}
+
+:root[data-theme="edition"] .game-divider {
+  width: 100%;
+  margin: 3px 0;
+  border-top: 1px solid var(--press);
+}
+
+:root[data-theme="edition"] .game-name {
+  font-family: var(--font-title);
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+
+:root[data-theme="edition"] .game-meta {
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Line art, not photographs. */
+:root[data-theme="edition"] .game-icon {
+  border: 1px solid var(--press);
+  border-radius: 0;
+  filter: grayscale(1) contrast(1.5);
+}
+
+/* ---- The rest ---- */
+
+:root[data-theme="edition"] :is(dialog, .menu-drawer, .sk-card, .account-card, .leaderboard-table-wrap, .leaderboard-history) {
+  border: 1px solid var(--press);
+  outline: 1px solid var(--press);
+  outline-offset: -5px;
+  box-shadow: 5px 5px 0 rgb(var(--press-rgb) / 28%);
+}
+
+:root[data-theme="edition"] .menu-drawer {
+  outline: 0;
+  box-shadow: none;
+}
+
+:root[data-theme="edition"] .dialog-heading h2 {
+  font-size: 1.75rem;
+}
+
+:root[data-theme="edition"] .status {
+  color: var(--press);
+  font-size: 0.92rem;
+  font-style: italic;
+}
+
+:root[data-theme="edition"] .build-info {
+  color: rgb(var(--press-rgb) / 60%);
+}
+
+:root[data-theme="edition"] .cheat-counter {
+  color: var(--press);
+  background: none;
+  border: 1px solid var(--press);
+  border-radius: 0;
+}
+
+:root[data-theme="edition"] .card-slot::before {
+  background: rgb(var(--press-rgb) / 4%);
+  border: 1px solid rgb(var(--press-rgb) / 42%);
+}
+
+:root[data-theme="edition"] :is(.card-slot.empty-foundation, .card-slot.empty-column)::after,
+:root[data-theme="edition"] :is(.foundation-start-rank, .column-start-rank) {
+  color: rgb(var(--press-rgb) / 32%);
+}
+
+:root[data-theme="edition"] :is(.cross-pile.is-empty, .empty-column.is-cheat)::before {
+  border: 2px dashed var(--gold);
+}
+
+/* One plate's worth of shadow under a stack, not one per card. */
+:root[data-theme="edition"] .playing-card:is(.is-covered, :has(~ .playing-card)) {
+  box-shadow: none;
+}
+
+:root[data-theme="edition"] :is(.stock-count, .pile-count, .stack-count) {
+  border-radius: 0;
+}
+
+:root[data-theme="edition"] .quick-bar {
+  border-top: 4px double var(--press);
+}

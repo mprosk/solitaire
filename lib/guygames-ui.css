@@ -7,23 +7,23 @@
 }
 
 .gg-menu-auth .gg-login-btn {
-  color: #fff;
-  background: var(--felt, #18563d);
-  border-color: var(--felt-dark, #103d2c);
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent-dark);
 }
 
 .gg-menu-auth .gg-login-btn:hover {
-  background: var(--felt-light, #216d4e);
+  background: var(--accent-light);
 }
 
 .gg-menu-auth .gg-logout-btn {
-  color: #fff;
-  background: var(--red, #b92f3d);
-  border-color: #8f2430;
+  color: var(--on-accent);
+  background: var(--danger);
+  border-color: var(--danger-dark);
 }
 
 .gg-menu-auth .gg-logout-btn:hover {
-  background: #9e2935;
+  background: var(--danger-hover);
 }
 
 .gg-menu-auth .gg-login-btn[hidden],
@@ -34,8 +34,8 @@
 
 .gg-screen-name {
   margin: 0 0 8px;
-  color: rgb(0 0 0 / 55%);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: rgb(var(--panel-ink-rgb) / 55%);
+  font-family: var(--font-fine);
   font-size: 0.82rem;
   text-align: center;
 }
@@ -46,8 +46,8 @@
 
 /* The signed-in player's name, above Account / Log Out. */
 .gg-screen-name strong {
-  color: var(--ink, #19201d);
-  font-family: Georgia, "Times New Roman", ui-serif, serif;
+  color: var(--panel-ink);
+  font-family: var(--font-picker);
   font-size: 1.25em;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -72,31 +72,31 @@
   min-width: 0;
   min-height: 44px;
   padding: 10px 12px;
-  color: var(--ink, #19201d);
+  color: var(--panel-ink);
   font: inherit;
-  background: #fff;
-  border: 1px solid #ddd5c4;
-  border-radius: 9px;
+  background: var(--field);
+  border: 1px solid var(--button-line);
+  border-radius: var(--button-radius);
 }
 
 .gg-field-hint,
 .gg-form-error,
 .gg-form-status {
   margin: 0 0 12px;
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-fine);
   font-size: 0.88rem;
 }
 
 .gg-field-hint {
-  color: rgb(0 0 0 / 55%);
+  color: rgb(var(--panel-ink-rgb) / 55%);
 }
 
 .gg-form-error {
-  color: var(--red, #b92f3d);
+  color: var(--danger);
 }
 
 .gg-form-status {
-  color: var(--felt-dark, #103d2c);
+  color: var(--panel-accent);
   font-size: 1rem;
   font-weight: 650;
   line-height: 1.4;
@@ -124,17 +124,17 @@
 .gg-form-actions .gg-secondary {
   min-height: 46px;
   padding: 10px 16px;
-  color: var(--ink, #19201d);
+  color: var(--panel-ink);
   font: inherit;
   font-weight: 650;
-  background: #f1ecdf;
-  border: 1px solid #ddd5c4;
-  border-radius: 9px;
+  background: var(--button);
+  border: 1px solid var(--button-line);
+  border-radius: var(--button-radius);
   cursor: pointer;
 }
 
 .gg-form-actions .gg-secondary:hover {
-  background: #e9e1d2;
+  background: var(--button-hover);
 }
 
 .gg-form-actions {
@@ -145,15 +145,15 @@
 .gg-form-actions .primary-button,
 dialog .gg-primary,
 .leaderboard-page .gg-primary {
-  color: #fff;
-  background: var(--felt, #18563d);
-  border-color: var(--felt-dark, #103d2c);
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent-dark);
 }
 
 .gg-form-actions .primary-button:hover,
 dialog .gg-primary:hover,
 .leaderboard-page .gg-primary:hover {
-  background: var(--felt-light, #216d4e);
+  background: var(--accent-light);
 }
 
 /* Keep email/username dialogs in the upper quarter so the mobile keyboard doesn't cover them. */
@@ -178,11 +178,9 @@ body.leaderboard-open {
   z-index: 900;
   display: flex;
   flex-direction: column;
-  color: #fff;
-  background:
-    radial-gradient(circle at 50% -10%, var(--felt-light, #216d4e), transparent 52%),
-    var(--felt, #18563d);
-  font-family: Georgia, "Times New Roman", ui-serif, serif;
+  color: var(--on-table);
+  background: var(--table);
+  font-family: var(--font-picker);
 }
 
 .leaderboard-page[hidden] {
@@ -198,9 +196,9 @@ body.leaderboard-open {
   align-items: center;
   min-height: 64px;
   padding: 8px clamp(12px, 3vw, 28px);
-  background: rgb(8 37 26 / 58%);
-  border-bottom: 1px solid rgb(255 255 255 / 12%);
-  box-shadow: 0 2px 15px rgb(0 0 0 / 15%);
+  background: var(--topbar);
+  border-bottom: 1px solid rgb(var(--on-table-rgb) / 12%);
+  box-shadow: var(--topbar-shadow);
 }
 
 .leaderboard-page-topbar .icon-button {
@@ -208,7 +206,7 @@ body.leaderboard-open {
   width: 42px;
   height: 42px;
   padding: 0;
-  color: #fff;
+  color: var(--on-table);
   place-items: center;
   background: transparent;
   border: 0;
@@ -217,7 +215,7 @@ body.leaderboard-open {
 }
 
 .leaderboard-page-topbar .icon-button:hover {
-  background: rgb(255 255 255 / 10%);
+  background: rgb(var(--on-table-rgb) / 10%);
 }
 
 .back-glyph {
@@ -233,7 +231,7 @@ body.leaderboard-open {
 
 .leaderboard-page-topbar h2 {
   margin: 0;
-  color: #fff;
+  color: var(--on-table);
   font-size: clamp(1.2rem, 4vw, 1.6rem);
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -263,8 +261,8 @@ body.leaderboard-open {
 }
 
 .leaderboard-page .gg-field label {
-  color: rgb(255 255 255 / 78%);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: rgb(var(--on-table-rgb) / 78%);
+  font-family: var(--font-fine);
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -272,9 +270,9 @@ body.leaderboard-open {
 }
 
 .leaderboard-page .gg-field select {
-  color: var(--ink, #19201d);
-  background: var(--cream, #f7f1e5);
-  border: 1px solid rgb(255 255 255 / 18%);
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid rgb(var(--on-table-rgb) / 18%);
   border-radius: 12px;
   box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
 }
@@ -282,9 +280,9 @@ body.leaderboard-open {
 .leaderboard-table-wrap {
   overflow-x: auto;
   margin-bottom: 14px;
-  background: var(--cream, #f7f1e5);
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 14px;
+  background: var(--cream);
+  border: 1px solid rgb(var(--on-table-rgb) / 18%);
+  border-radius: var(--panel-radius);
   box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
   -webkit-overflow-scrolling: touch;
 }
@@ -293,8 +291,8 @@ body.leaderboard-open {
   width: 100%;
   min-width: 520px;
   border-collapse: collapse;
-  color: var(--ink, #19201d);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+  font-family: var(--font-fine);
   font-size: 0.86rem;
 }
 
@@ -303,7 +301,7 @@ body.leaderboard-open {
   padding: 11px 12px;
   text-align: right;
   white-space: nowrap;
-  border-bottom: 1px solid rgb(0 0 0 / 8%);
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 8%);
 }
 
 .leaderboard-table th:nth-child(1),
@@ -321,12 +319,12 @@ body.leaderboard-open {
   position: sticky;
   top: 0;
   z-index: 1;
-  color: var(--felt-dark, #103d2c);
+  color: var(--ink-accent);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  background: #ebe4d4;
+  background: var(--panel-head);
 }
 
 .leaderboard-table th.sortable {
@@ -336,8 +334,8 @@ body.leaderboard-open {
 
 .leaderboard-table th.sortable:hover,
 .leaderboard-table th.is-active {
-  color: var(--felt, #18563d);
-  background: #dfece5;
+  color: var(--panel-link);
+  background: var(--accent-soft);
 }
 
 .leaderboard-table th.is-active::after {
@@ -345,7 +343,7 @@ body.leaderboard-open {
 }
 
 .leaderboard-table tr.is-you {
-  background: #dfece5;
+  background: var(--accent-soft);
 }
 
 .leaderboard-table tr.is-you td {
@@ -355,8 +353,8 @@ body.leaderboard-open {
 .leaderboard-empty,
 .leaderboard-status {
   margin: 18px 0 0;
-  color: rgb(255 255 255 / 72%);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: rgb(var(--on-table-rgb) / 72%);
+  font-family: var(--font-fine);
   font-size: 0.95rem;
   text-align: center;
 }
@@ -368,8 +366,8 @@ body.leaderboard-open {
 
 .leaderboard-you-block h3 {
   margin: 0 0 10px;
-  color: rgb(255 255 255 / 78%);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: rgb(var(--on-table-rgb) / 78%);
+  font-family: var(--font-fine);
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -380,7 +378,7 @@ body.leaderboard-open {
   margin: 12px 0 0;
   padding: 12px;
   text-align: center;
-  background: #f3eee3;
+  background: var(--panel-alt);
   border-radius: 10px;
 }
 
@@ -403,17 +401,17 @@ body.leaderboard-open {
   min-height: 46px;
   margin-top: 10px;
   padding: 10px 16px;
-  color: var(--ink, #19201d);
+  color: var(--panel-ink);
   font: inherit;
   font-weight: 650;
   background: transparent;
-  border: 1px solid #ddd5c4;
-  border-radius: 9px;
+  border: 1px solid var(--button-line);
+  border-radius: var(--button-radius);
   cursor: pointer;
 }
 
 .result-leaderboard:hover {
-  background: #f3eee3;
+  background: var(--panel-alt);
 }
 
 .result-leaderboard[hidden] {
@@ -438,12 +436,12 @@ body.leaderboard-open {
 .leaderboard-history {
   margin-bottom: 14px;
   padding: 14px 14px 10px;
-  color: var(--ink, #19201d);
-  background: var(--cream, #f7f1e5);
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 14px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid rgb(var(--on-table-rgb) / 18%);
+  border-radius: var(--panel-radius);
   box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-fine);
 }
 
 .leaderboard-history[hidden] {
@@ -461,7 +459,7 @@ body.leaderboard-open {
 
 .leaderboard-history-head h3 {
   margin: 0;
-  color: var(--felt-dark, #103d2c);
+  color: var(--ink-accent);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -471,26 +469,26 @@ body.leaderboard-open {
 .leaderboard-history-range {
   display: inline-flex;
   padding: 2px;
-  background: #ebe4d4;
-  border-radius: 999px;
+  background: var(--panel-head);
+  border-radius: var(--pill-radius);
 }
 
 .leaderboard-history-range button {
   min-height: 30px;
   padding: 4px 12px;
-  color: rgb(25 32 29 / 72%);
+  color: rgb(var(--ink-rgb) / 72%);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
   background: transparent;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--pill-radius);
   cursor: pointer;
 }
 
 .leaderboard-history-range button[aria-pressed="true"] {
-  color: #fff;
-  background: var(--felt, #18563d);
+  color: var(--on-accent);
+  background: var(--accent);
 }
 
 .lb-chart-legend {
@@ -506,23 +504,23 @@ body.leaderboard-open {
   align-items: center;
   min-height: 28px;
   padding: 3px 9px;
-  color: var(--ink, #19201d);
+  color: var(--ink);
   font: inherit;
   font-size: 0.8rem;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--pill-radius);
   cursor: pointer;
 }
 
 .lb-chart-key:hover {
-  background: #ebe4d4;
+  background: var(--panel-head);
 }
 
 .lb-chart-key[aria-pressed="true"] {
   font-weight: 700;
-  background: #dfece5;
-  border-color: rgb(24 86 61 / 25%);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .lb-chart-swatch,
@@ -555,22 +553,22 @@ body.leaderboard-open {
 }
 
 .lb-chart-grid line {
-  stroke: rgb(25 32 29 / 10%);
+  stroke: rgb(var(--ink-rgb) / 10%);
   stroke-width: 1;
 }
 
 .lb-chart-grid line.tick {
-  stroke: rgb(25 32 29 / 30%);
+  stroke: rgb(var(--ink-rgb) / 30%);
 }
 
 .lb-chart-grid text {
-  fill: rgb(25 32 29 / 62%);
+  fill: rgb(var(--ink-rgb) / 62%);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
 .lb-chart-readout {
-  fill: rgb(25 32 29 / 34%);
+  fill: rgb(var(--ink-rgb) / 34%);
   font-size: 15px;
   font-weight: 700;
   pointer-events: none;
@@ -591,7 +589,7 @@ body.leaderboard-open {
 }
 
 .lb-chart-cross {
-  stroke: rgb(25 32 29 / 45%);
+  stroke: rgb(var(--ink-rgb) / 45%);
   stroke-width: 1;
   stroke-dasharray: 3 3;
   pointer-events: none;
@@ -603,18 +601,18 @@ body.leaderboard-open {
 }
 
 .lb-chart-marker {
-  stroke: var(--cream, #f7f1e5);
+  stroke: var(--cream);
   stroke-width: 2;
   pointer-events: none;
 }
 
 .lb-chart-key-value {
-  color: rgb(25 32 29 / 62%);
+  color: rgb(var(--ink-rgb) / 62%);
   font-variant-numeric: tabular-nums;
 }
 
 .leaderboard-history-status {
   margin: 6px 0 0;
-  color: rgb(25 32 29 / 62%);
+  color: rgb(var(--ink-rgb) / 62%);
   font-size: 0.75rem;
 }

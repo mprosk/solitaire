@@ -1,0 +1,128 @@
+/*
+ * Classic: the look the games have always had, which is theme-base.css as it stands.
+ * This only holds its options, so it isn't loaded until the player changes one.
+ */
+
+[data-theme="classic"][data-x-felt="red"] {
+  --felt: #6b1a24;
+  --felt-dark: #48101a;
+  --felt-light: #8a2833;
+  --topbar: rgb(38 6 12 / 55%);
+  --scrim-rgb: 30 6 10;
+  --peek-rgb: 52 10 18;
+  --accent-soft: #f5e1e0;
+  --accent-off: #b58b8f;
+}
+
+[data-theme="classic"][data-x-felt="navy"] {
+  --felt: #1c3558;
+  --felt-dark: #12243f;
+  --felt-light: #2a4c7a;
+  --topbar: rgb(8 18 36 / 55%);
+  --scrim-rgb: 6 14 28;
+  --peek-rgb: 12 28 52;
+  --accent-soft: #e0e8f3;
+  --accent-off: #8c9ab0;
+}
+
+[data-theme="classic"][data-x-felt="plum"] {
+  --felt: #4a2450;
+  --felt-dark: #321638;
+  --felt-light: #64346b;
+  --topbar: rgb(26 8 30 / 55%);
+  --scrim-rgb: 20 6 24;
+  --peek-rgb: 40 14 46;
+  --accent-soft: #efe3f1;
+  --accent-off: #a38ca8;
+}
+
+[data-theme="classic"][data-x-felt="charcoal"] {
+  --felt: #34383b;
+  --felt-dark: #222527;
+  --felt-light: #474c50;
+  --topbar: rgb(12 14 15 / 55%);
+  --scrim-rgb: 10 12 13;
+  --peek-rgb: 24 27 29;
+  --accent-soft: #e6e8e9;
+  --accent-off: #979c9f;
+}
+
+[data-theme="classic"][data-x-felt="camel"] {
+  --felt: #86602f;
+  --felt-dark: #5b3f1c;
+  --felt-light: #a0773f;
+  --topbar: rgb(46 28 8 / 55%);
+  --scrim-rgb: 34 20 6;
+  --peek-rgb: 62 40 14;
+  --gold: #ffe09a;
+  --gold-rgb: 255 224 154;
+  --accent-soft: #f5ead8;
+  --accent-off: #b8a383;
+}
+
+/* A plain-weave cloth: two threads, over and under. */
+[data-theme="classic"][data-x-weave="on"] {
+  --table:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 9%) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 5%) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 50% -10%, var(--felt-light), transparent 52%), var(--felt);
+}
+
+[data-theme="classic"][data-x-ink="red"] {
+  --back: #8c1f2c;
+  --back-mark: #b8434f;
+}
+
+[data-theme="classic"][data-x-ink="green"] {
+  --back: #175239;
+  --back-mark: #3a7f61;
+}
+
+[data-theme="classic"][data-x-ink="black"] {
+  --back: #24272b;
+  --back-mark: #51575e;
+}
+
+[data-theme="classic"][data-x-ink="gold"] {
+  --back: #96702a;
+  --back-mark: #c9a04c;
+}
+
+[data-theme="classic"][data-x-back="argyle"] {
+  --back-image:
+    repeating-linear-gradient(60deg, var(--back-edge) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-60deg, var(--back-edge) 0 1px, transparent 1px 14px),
+    linear-gradient(60deg, var(--back-mark) 25%, transparent 25.5% 74.5%, var(--back-mark) 75%),
+    linear-gradient(-60deg, var(--back-mark) 25%, transparent 25.5% 74.5%, var(--back-mark) 75%);
+  --back-position: 50% 50%;
+  --back-size: auto, auto, 16px 28px, 16px 28px;
+}
+
+[data-theme="classic"][data-x-back="scales"] {
+  --back-image:
+    radial-gradient(circle at 50% 100%, var(--back) 22%, var(--back-mark) 23% 38%, var(--back) 39% 55%, var(--back-mark) 56% 68%, transparent 69%),
+    radial-gradient(circle at 50% 100%, var(--back) 22%, var(--back-mark) 23% 38%, var(--back) 39% 55%, var(--back-mark) 56% 68%, transparent 69%);
+  --back-position: 0 0, 8px 6px;
+  --back-size: 16px 12px;
+}
+
+[data-theme="classic"][data-x-back="pinstripe"] {
+  --back-image: repeating-linear-gradient(90deg, var(--back-mark) 0 1.5px, transparent 1.5px 6px);
+  --back-position: 50% 0;
+  --back-size: auto;
+}
+
+[data-theme="classic"][data-x-back="medallion"] {
+  --back-image: radial-gradient(circle, var(--back-mark) 0.9px, transparent 1.3px);
+  --back-position: 50% 50%;
+  --back-size: 6px 6px;
+  --back-mark: var(--back-edge);
+  --back-mask-on: "";
+  --back-mask-inset: 8%;
+  --back-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill-rule='evenodd' d='M50 4c7 0 9 9 15 11s14-4 19 1-1 13 1 19 11 8 11 15-9 9-11 15 4 14-1 19-13-1-19 1-8 11-15 11-9-9-15-11-14 4-19-1 1-13-1-19S4 57 4 50s9-9 11-15-4-14 1-19 13 1 19-1S43 4 50 4zm0 14a32 32 0 1 0 0 64 32 32 0 0 0 0-64zm0 5a27 27 0 1 1 0 54 27 27 0 0 1 0-54zm0 5c-9 11-19 16-19 25 0 6 4 9 8 9 3 0 6-1 8-4-1 5-3 8-6 10h18c-3-2-5-5-6-10 2 3 5 4 8 4 4 0 8-3 8-9 0-9-10-14-19-25z'/></svg>") center / contain no-repeat;
+}
+
+/* The dots stay quiet behind the medallion. */
+[data-theme="classic"][data-x-back="medallion"] .card-back {
+  background-blend-mode: soft-light;
+}

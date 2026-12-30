@@ -21,8 +21,11 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../lib/theme-base.css" />
     <link rel="stylesheet" href="../lib/game-base.css" />
     <link rel="stylesheet" href="styles.css" />
+    <!-- Puts the player's theme on the page before it paints. After the stylesheets it overrides. -->
+    <script src="../lib/theme.js"></script>
     <link rel="modulepreload" href="game.js" />
     <link rel="modulepreload" href="../lib/game-shell.js" />
     <link rel="modulepreload" href="../lib/cards.js" />
@@ -118,6 +121,7 @@
         <button id="undo" type="button">Undo</button>
         <div class="menu-divider" aria-hidden="true"></div>
         <button id="show-options" type="button">Options</button>
+        <button id="show-themes" type="button">Themes</button>
         <button id="show-leaderboard" type="button">Leaderboard</button>
         <button id="show-rules" type="button">How to play</button>
         <div class="menu-divider" aria-hidden="true"></div>

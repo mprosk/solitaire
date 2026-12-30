@@ -27,6 +27,7 @@ KEY = ROOT / "certs" / "key.pem"
 # Ensure correct types even when the OS mime database is incomplete.
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("font/woff2", ".woff2")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

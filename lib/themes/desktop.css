@@ -1,0 +1,549 @@
+/*
+ * Desktop '95: the computer in the den. Each page is a window with a title bar, a menu bar
+ * and a status bar, everything is gray and beveled, and a win sends the cards bouncing
+ * off the bottom of the screen (lib/celebrate.js).
+ */
+
+@font-face {
+  font-family: "Jersey 20";
+  src: url("../fonts/jersey-20.woff2") format("woff2");
+  font-display: swap;
+}
+
+[data-theme="desktop"] {
+  --wall: #007a3d;
+  --gray: #c0c0c0;
+  --title: linear-gradient(90deg, #000080, #1084d0);
+  --raised:
+    inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+  --pressed:
+    inset -1px -1px #ffffff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px #808080;
+  --sunken: inset -1px -1px #ffffff, inset 1px 1px #808080;
+
+  --felt: var(--wall);
+  --felt-dark: #000080;
+  --felt-light: #1084d0;
+  --table: var(--wall);
+  --topbar: var(--title);
+  --topbar-shadow: none;
+  --bar: var(--gray);
+  --on-bar: #000000;
+  --scrim-rgb: 0 0 0;
+  --peek-rgb: 0 0 0;
+  --gold: #ffff00;
+  --gold-rgb: 255 255 0;
+
+  --accent: #000080;
+  --accent-dark: #000080;
+  --accent-light: #1084d0;
+  --accent-soft: #d5dcf0;
+  --accent-off: #808080;
+  --danger: #a80000;
+  --danger-dark: #a80000;
+  --danger-hover: #c80000;
+
+  --panel: var(--gray);
+  --panel-alt: #d4d0c8;
+  --panel-head: #d4d0c8;
+  --panel-line: #808080;
+  --panel-ink: #000000;
+  --panel-mute: #202020;
+  --field: #ffffff;
+  --button: var(--gray);
+  --button-hover: #cacaca;
+  --button-line: transparent;
+  --button-on: #d8d8d8;
+  --button-on-hover: #e0e0e0;
+  --button-on-line: transparent;
+  --outline: #404040;
+  --deck-spot: #989898;
+  --spot-hover: #808080;
+  --toggle-off: #808080;
+
+  --cream: #ffffff;
+  --ink: #000000;
+  --ink-rgb: 0 0 0;
+  --ink-accent: #000080;
+  --red: #e00000;
+  --clubs-four: #007800;
+  --diamonds-four: #0000e0;
+
+  --card-face: #ffffff;
+  --card-face-royal: #ffffe1;
+  --card-line: #000000;
+  --card-line-royal: #000000;
+  --card-shadow: none;
+  --card-radius: 4px;
+  --slot-radius: 4px;
+  --pip-hearts: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 8' shape-rendering='crispEdges'><path d='M1 0h2v1h-2zM6 0h2v1h-2zM0 1h4v1h-4zM5 1h4v1h-4zM0 2h9v1h-9zM0 3h9v1h-9zM1 4h7v1h-7zM2 5h5v1h-5zM3 6h3v1h-3zM4 7h1v1h-1z'/></svg>");
+  --pip-spades: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'><path d='M4 0h1v1h-1zM3 1h3v1h-3zM2 2h5v1h-5zM1 3h7v1h-7zM0 4h9v1h-9zM0 5h9v1h-9zM1 6h2v1h-2zM4 6h1v1h-1zM6 6h2v1h-2zM4 7h1v1h-1zM3 8h3v1h-3z'/></svg>");
+  --pip-diamonds: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'><path d='M4 0h1v1h-1zM3 1h3v1h-3zM2 2h5v1h-5zM1 3h7v1h-7zM0 4h9v1h-9zM1 5h7v1h-7zM2 6h5v1h-5zM3 7h3v1h-3zM4 8h1v1h-1z'/></svg>");
+  --pip-clubs: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'><path d='M3 0h3v1h-3zM2 1h5v1h-5zM2 2h5v1h-5zM0 3h2v1h-2zM3 3h3v1h-3zM7 3h2v1h-2zM0 4h9v1h-9zM0 5h9v1h-9zM0 6h2v1h-2zM4 6h1v1h-1zM7 6h2v1h-2zM4 7h1v1h-1zM3 8h3v1h-3z'/></svg>");
+
+  --back: #000080;
+  --back-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path fill='%23ffffff' d='M0 0h2v1h-2zM4 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h2v1h-2zM6 2h2v1h-2zM0 3h1v1h-1zM3 3h2v1h-2zM7 3h1v1h-1zM0 4h1v1h-1zM3 4h2v1h-2zM7 4h1v1h-1zM2 5h2v1h-2zM6 5h2v1h-2zM1 6h2v1h-2zM5 6h2v1h-2zM0 7h2v1h-2zM4 7h2v1h-2z'/></svg>");
+  --back-position: 50% 50%;
+  --back-size: 16px;
+  --back-line: 1px solid #000000;
+  --back-inset: inset 0 0 0 3px #ffffff;
+  --back-shadow: 0 0 transparent;
+  --badge: #ffffe1;
+  --on-badge: #000000;
+
+  --deal: var(--gray);
+  --deal-dark: var(--gray);
+
+  --font-title: "Jersey 20", Tahoma, Verdana, sans-serif;
+  --font-card: "Jersey 20", Tahoma, Verdana, sans-serif;
+  --font-ui: "Jersey 20", Tahoma, Verdana, sans-serif;
+  --font-picker: "Jersey 20", Tahoma, Verdana, sans-serif;
+  --font-fine: "Jersey 20", Tahoma, Verdana, sans-serif;
+  --button-radius: 0px;
+  --panel-radius: 0px;
+  --dialog-radius: 0px;
+  --pill-radius: 0px;
+}
+
+[data-theme="desktop"][data-x-wall="teal"] {
+  --wall: #008080;
+}
+
+[data-theme="desktop"][data-x-wall="plum"] {
+  --wall: #5c2a5c;
+}
+
+[data-theme="desktop"][data-x-wall="sky"] {
+  --wall: #3a78c2;
+}
+
+[data-theme="desktop"][data-x-back="bricks"] {
+  --back: #a02020;
+  --back-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' shape-rendering='crispEdges'><path fill='%23ffffff' d='M0 0h12v1h-12zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h12v1h-12zM6 5h1v1h-1zM6 6h1v1h-1zM6 7h1v1h-1z'/></svg>");
+  --back-size: 24px;
+}
+
+[data-theme="desktop"][data-x-back="flowers"] {
+  --back: #104a5c;
+  --back-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='%23ff8fc8' d='M2 1h2v1h-2zM1 2h4v1h-4zM0 3h2v1h-2zM4 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2zM1 5h4v1h-4zM2 6h2v1h-2zM10 8h2v1h-2zM9 9h4v1h-4zM8 10h2v1h-2zM12 10h2v1h-2zM8 11h2v1h-2zM12 11h2v1h-2zM9 12h4v1h-4zM10 13h2v1h-2z'/><path fill='%23ffe14d' d='M2 3h2v1h-2zM2 4h2v1h-2zM10 10h2v1h-2zM10 11h2v1h-2z'/><path fill='%235fe06a' d='M2 7h1v1h-1zM1 8h2v1h-2zM2 9h1v1h-1zM10 14h1v1h-1zM10 15h2v1h-2z'/></svg>");
+  --back-size: 32px;
+}
+
+[data-theme="desktop"][data-x-back="robots"] {
+  --back: #2848a8;
+  --back-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='%23c0c0c0' d='M7 1h2v1h-2zM7 2h2v1h-2zM3 3h10v1h-10zM3 4h1v1h-1zM12 4h1v1h-1zM3 5h1v1h-1zM12 5h1v1h-1zM3 6h1v1h-1zM12 6h1v1h-1zM3 7h10v1h-10zM6 8h4v1h-4zM2 9h12v1h-12zM2 10h2v1h-2zM5 10h6v1h-6zM12 10h2v1h-2zM2 11h2v1h-2zM5 11h6v1h-6zM12 11h2v1h-2zM2 12h2v1h-2zM5 12h6v1h-6zM12 12h2v1h-2zM5 13h2v1h-2zM9 13h2v1h-2zM5 14h2v1h-2zM9 14h2v1h-2z'/><path fill='%23202020' d='M4 4h8v1h-8zM4 5h8v1h-8zM4 6h8v1h-8z'/><path fill='%23ff4040' d='M7 1h2v1h-2zM5 5h2v1h-2zM9 5h2v1h-2zM6 10h1v1h-1zM9 10h1v1h-1z'/></svg>");
+  --back-size: 32px;
+}
+
+/* The bitmap face reads small: everything sized in rem comes up together. */
+:root[data-theme="desktop"] {
+  font-synthesis: none;
+  --topbar-height: 38px;
+  --topbar-inline: 5px;
+  --menu-button-size: 28px;
+  font-size: 118%;
+}
+
+:root[data-theme="desktop"] body {
+  letter-spacing: 0.01em;
+}
+
+/* ---- Title bar ---- */
+
+:root[data-theme="desktop"] :is(.topbar, .leaderboard-page-topbar) {
+  padding-block: 4px;
+  background: var(--title);
+  border: 3px solid var(--gray);
+  border-bottom-width: 2px;
+  box-shadow: inset 0 1px rgb(255 255 255 / 25%);
+}
+
+:root[data-theme="desktop"] .leaderboard-page-topbar {
+  grid-template-columns: 34px 1fr 28px;
+  min-height: 38px;
+}
+
+:root[data-theme="desktop"] h1,
+:root[data-theme="desktop"] .leaderboard-page-topbar h2 {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  overflow: hidden;
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: none;
+}
+
+:root[data-theme="desktop"] .topbar {
+  grid-template-columns: 34px 1fr auto;
+}
+
+:root[data-theme="desktop"] :is(.topbar, .leaderboard-page-topbar) .icon-button {
+  width: 28px;
+  height: 26px;
+  color: #000000;
+  background: var(--gray);
+  border-radius: 0;
+  box-shadow: var(--raised);
+}
+
+:root[data-theme="desktop"] :is(.topbar, .leaderboard-page-topbar) .icon-button:active {
+  box-shadow: var(--pressed);
+}
+
+:root[data-theme="desktop"] .topbar .menu-glyph {
+  width: 14px;
+}
+
+:root[data-theme="desktop"] .topbar .palette-button svg {
+  width: 19px;
+  height: 19px;
+}
+
+:root[data-theme="desktop"] .score {
+  min-height: 24px;
+  padding: 3px 8px;
+  color: #000000;
+  background: var(--gray);
+  border: 0;
+  box-shadow: var(--sunken);
+}
+
+:root[data-theme="desktop"] .score > span:first-child {
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[data-theme="desktop"] .score strong {
+  color: #000000;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+/* ---- Menu bar: the quick buttons, up under the title ---- */
+
+:root[data-theme="desktop"].has-quick-bar {
+  /* The status bar along the bottom. */
+  --bar-height: 30px;
+}
+
+:root[data-theme="desktop"][data-x-bar="on"].has-quick-bar {
+  --head-room: 34px;
+}
+
+:root[data-theme="desktop"][data-x-bar="on"] .quick-bar {
+  position: relative;
+  z-index: auto;
+  justify-content: flex-start;
+  gap: 0;
+  height: 34px;
+  padding: 2px 5px;
+  border-top: 0;
+  border-bottom: 1px solid #808080;
+  box-shadow: 0 1px #0a0a0a;
+}
+
+:root[data-theme="desktop"] .quick-bar button {
+  flex: none;
+  padding: 0 14px;
+  font-size: 1.02rem;
+  font-weight: 400;
+}
+
+:root[data-theme="desktop"] .quick-bar button:hover:not([aria-disabled="true"]) {
+  color: #ffffff;
+  background: #000080;
+}
+
+:root[data-theme="desktop"] .quick-bar button[aria-disabled="true"] {
+  color: #808080;
+  text-shadow: 1px 1px #ffffff;
+  opacity: 1;
+}
+
+:root[data-theme="desktop"] .quick-bar svg {
+  display: none;
+}
+
+:root[data-theme="desktop"] .quick-bar span::first-letter {
+  text-decoration: underline;
+}
+
+/* No menu bar on a phone on its side (theme-base.css), so no room kept for one. */
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+  :root[data-theme="desktop"][data-x-bar="on"].has-quick-bar {
+    --head-room: 0px;
+  }
+}
+
+/* ---- Status bar ---- */
+
+:root[data-theme="desktop"] .status {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  margin: 0;
+  padding: 5px 58px 4px 10px;
+  color: #000000;
+  font-size: 0.88rem;
+  line-height: 1.05;
+  text-align: left;
+  background: var(--gray);
+  border: 3px solid var(--gray);
+  box-shadow:
+    0 -1px #ffffff,
+    0 -2px #808080,
+    var(--sunken);
+}
+
+:root[data-theme="desktop"] .status-hint {
+  color: #0000c0;
+}
+
+:root[data-theme="desktop"].has-quick-bar .build-info {
+  right: 8px;
+  bottom: 7px;
+  color: #404040;
+  font-size: 0.75rem;
+}
+
+/* ---- Buttons, menus and dialogs ---- */
+
+:root[data-theme="desktop"]
+  :is(.menu-actions button, .menu-link, .primary-button, .result-actions button, .result-leaderboard, .gg-secondary, .sk-button, .sk-chip, .sk-paid, .account-secondary, .cheat-counter) {
+  color: #000000 !important;
+  font-weight: 400;
+  background: var(--gray) !important;
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: var(--raised) !important;
+}
+
+:root[data-theme="desktop"]
+  :is(.menu-actions button, .menu-link, .primary-button, .result-actions button, .result-leaderboard, .gg-secondary, .sk-button, .sk-paid, .account-secondary, .cheat-counter):active,
+:root[data-theme="desktop"] .sk-chip[aria-pressed="true"] {
+  box-shadow: var(--pressed) !important;
+}
+
+:root[data-theme="desktop"] .sk-chip[aria-pressed="true"] {
+  background: #e8e8e8 !important;
+}
+
+/* The one Enter would press. */
+:root[data-theme="desktop"] dialog :is(.primary-button, .gg-primary) {
+  outline: 1px solid #000000;
+}
+
+:root[data-theme="desktop"] .sk-primary:is(:disabled, [aria-disabled="true"]) {
+  color: #808080 !important;
+  text-shadow: 1px 1px #ffffff;
+}
+
+:root[data-theme="desktop"] .cheat-counter {
+  opacity: 1;
+}
+
+:root[data-theme="desktop"] .cheat-counter strong {
+  color: inherit;
+  font-weight: 400;
+}
+
+:root[data-theme="desktop"] :is(button, a, input, select):focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -5px;
+}
+
+:root[data-theme="desktop"] dialog,
+:root[data-theme="desktop"] :is(.sk-card, .account-card) {
+  padding: 14px;
+  box-shadow: var(--raised);
+}
+
+:root[data-theme="desktop"] :is(dialog, .menu-drawer) .dialog-heading {
+  min-height: 30px;
+  margin: -11px -11px 14px;
+  padding: 2px 3px 2px 9px;
+  color: #ffffff;
+  background: var(--title);
+}
+
+:root[data-theme="desktop"] .menu-drawer {
+  box-shadow: var(--raised);
+}
+
+:root[data-theme="desktop"] .menu-drawer .dialog-heading {
+  margin: 3px -15px 14px;
+  padding-left: 40px;
+}
+
+:root[data-theme="desktop"] .dialog-heading h2 {
+  font-size: 1.12rem;
+  font-weight: 400;
+}
+
+:root[data-theme="desktop"] .result-dialog h2 {
+  font-weight: 400;
+}
+
+:root[data-theme="desktop"] .icon-button.dark {
+  width: 26px;
+  height: 24px;
+  color: #000000;
+  font-size: 1.2rem;
+  background: var(--gray);
+  border-radius: 0;
+  box-shadow: var(--raised);
+}
+
+:root[data-theme="desktop"] .menu-drawer #close-menu {
+  top: 6px;
+  left: 7px;
+}
+
+:root[data-theme="desktop"] .menu-divider {
+  width: 100%;
+  height: 2px;
+  margin: 5px 0;
+  background: #808080;
+  border-bottom: 1px solid #ffffff;
+}
+
+:root[data-theme="desktop"] :is(.option-choice, .gg-field input, .gg-field select, .sk-add-player input, .sk-field input, .sk-field select) {
+  border-color: transparent;
+  box-shadow: var(--pressed);
+}
+
+:root[data-theme="desktop"] .option-choice {
+  background: #ffffff;
+}
+
+:root[data-theme="desktop"] .result-login-prompt {
+  box-shadow: var(--sunken);
+}
+
+/* The Themes page is one more window, with its menu bar but no status bar. */
+:root[data-theme="desktop"] .theme-page {
+  --bar-height: 0px;
+}
+
+:root[data-theme="desktop"] .theme-page-bar {
+  grid-template-columns: 30px 1fr;
+  min-height: 38px;
+  padding: 4px 6px;
+  color: #ffffff;
+  background: var(--title);
+  border: 3px solid var(--gray);
+}
+
+:root[data-theme="desktop"] .theme-page-bar h2 {
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+:root[data-theme="desktop"] :is(.theme-page-bar .icon-button, .theme-win, .theme-reset, .is-words label > span) {
+  color: #000000;
+  font-weight: 400;
+  background: var(--gray);
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--raised);
+}
+
+:root[data-theme="desktop"] .theme-page-bar .icon-button {
+  width: 28px;
+  height: 26px;
+}
+
+:root[data-theme="desktop"] .is-words :checked + span {
+  color: #000000;
+  background: #e8e8e8;
+  box-shadow: var(--pressed);
+}
+
+:root[data-theme="desktop"] .theme-panel {
+  border-color: transparent;
+  box-shadow: var(--raised);
+}
+
+/* ---- The picker is a folder of programs ---- */
+
+:root[data-theme="desktop"] .game-link {
+  border-color: transparent;
+  box-shadow: var(--raised);
+  background: var(--gray);
+}
+
+:root[data-theme="desktop"] .game-link:active {
+  box-shadow: var(--pressed);
+  transform: none;
+}
+
+:root[data-theme="desktop"] .game-name {
+  font-weight: 400;
+}
+
+:root[data-theme="desktop"] .game-icon {
+  border-radius: 0;
+}
+
+:root[data-theme="desktop"] .game-meta {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[data-theme="desktop"] :is(.leaderboard-table-wrap, .leaderboard-history) {
+  border-color: transparent;
+  box-shadow: var(--pressed);
+}
+
+/* ---- Cards ---- */
+
+:root[data-theme="desktop"] .playing-card .corner {
+  font-size: calc(var(--corner-font-size) * 1.12);
+  font-weight: 400;
+}
+
+:root[data-theme="desktop"] .playing-card .corner .pip {
+  width: 0.5em;
+  height: 0.5em;
+}
+
+:root[data-theme="desktop"] .mini-card .pip {
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.1em;
+  vertical-align: -0.04em;
+}
+
+:root[data-theme="desktop"] .card-slot::before {
+  background: none;
+  border: 1px solid rgb(0 0 0 / 55%);
+}
+
+:root[data-theme="desktop"] :is(.stock-count, .pile-count, .stack-count) {
+  font-weight: 400;
+  line-height: 1;
+  border: 1px solid #000000;
+  border-radius: 0;
+}
+
+/* Held cards had no shadow in those days. */
+:root[data-theme="desktop"] .drag-ghost {
+  filter: none;
+}
+
+/* The cards bounce behind the win, so nothing dims them. */
+:root[data-theme="desktop"] .result-dialog::backdrop {
+  background: transparent;
+}

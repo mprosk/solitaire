@@ -11,7 +11,7 @@ main {
   /* Four piles across, with room between them. */
   --card-width: clamp(
     44px,
-    min(20vw, calc((100svh - var(--chrome-height)) / var(--height-units))),
+    min(20vw, calc((var(--board-vh) - var(--chrome-height)) / var(--height-units))),
     104px
   );
   --card-height: calc(var(--card-width) * 1.4);
@@ -102,7 +102,7 @@ main[data-deck-position^="lower"] .deck-group {
 .pile-empty.is-target::before,
 .pile-empty.is-drop::before {
   border-color: var(--gold);
-  background: rgb(232 196 107 / 16%);
+  background: rgb(var(--gold-rgb) / 16%);
 }
 
 .drag-origin {
@@ -137,7 +137,7 @@ body.dragging * {
   width: var(--card-width);
   height: var(--card-height);
   padding: 0;
-  border-radius: clamp(5px, 1.2vw, 9px);
+  border-radius: var(--card-radius);
 }
 
 .card-slot {
@@ -165,29 +165,10 @@ body.dragging * {
   flex-direction: row;
   align-items: baseline;
   gap: 0.12em;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-card);
   font-size: var(--corner-font-size);
   font-weight: 700;
   line-height: 1;
-}
-
-.card-back {
-  background-color: #173e78;
-  background-image:
-    linear-gradient(30deg, #315b98 12%, transparent 12.5%, transparent 87%, #315b98 87.5%),
-    linear-gradient(150deg, #315b98 12%, transparent 12.5%, transparent 87%, #315b98 87.5%),
-    linear-gradient(30deg, #315b98 12%, transparent 12.5%, transparent 87%, #315b98 87.5%),
-    linear-gradient(150deg, #315b98 12%, transparent 12.5%, transparent 87%, #315b98 87.5%);
-  background-position:
-    0 0,
-    0 0,
-    12px 21px,
-    12px 21px;
-  background-size: 24px 42px;
-  border: 4px solid #f3e9d5;
-  box-shadow:
-    inset 0 0 0 2px #173e78,
-    0 3px 7px rgb(0 0 0 / 24%);
 }
 
 .selected {
@@ -203,10 +184,10 @@ body.dragging * {
   z-index: 2;
   min-width: 22px;
   padding: 2px 5px;
-  color: white;
+  color: var(--on-badge);
   font-size: clamp(0.69rem, calc(var(--card-width) * 0.09), 0.9rem);
   font-weight: 700;
-  background: rgb(0 0 0 / 64%);
+  background: var(--badge);
   border-radius: 10px;
 }
 
@@ -214,7 +195,7 @@ body.dragging * {
   grid-area: status;
   min-height: 22px;
   margin: 16px 0 0;
-  color: rgb(255 255 255 / 76%);
+  color: rgb(var(--on-table-rgb) / 76%);
   font-size: 0.83rem;
   text-align: center;
 }
@@ -224,7 +205,7 @@ body.dragging * {
   right: 10px;
   bottom: max(8px, env(safe-area-inset-bottom));
   z-index: 50;
-  color: rgb(255 255 255 / 38%);
+  color: rgb(var(--on-table-rgb) / 38%);
   font-size: 0.67rem;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -237,7 +218,7 @@ body.dragging * {
   position: fixed;
   inset: 0;
   z-index: 800;
-  background: rgb(4 24 17 / 62%);
+  background: rgb(var(--scrim-rgb) / 62%);
   border: 0;
   cursor: pointer;
 }
@@ -252,8 +233,8 @@ body.dragging * {
   flex-direction: column;
   width: min(320px, calc(100% - 48px));
   padding: 0 var(--menu-drawer-inline) max(22px, env(safe-area-inset-bottom));
-  color: var(--ink);
-  background: #fffdf8;
+  color: var(--panel-ink);
+  background: var(--panel);
   box-shadow: 4px 0 18px rgb(0 0 0 / 22%);
   transform: translateX(-105%);
   visibility: hidden;
@@ -274,14 +255,14 @@ body.dragging * {
 .primary-button {
   min-height: 46px;
   padding: 10px 16px;
-  color: var(--ink);
+  color: var(--panel-ink);
   font: inherit;
   font-weight: 650;
   text-align: center;
   text-decoration: none;
-  background: #f1ecdf;
-  border: 1px solid #ddd5c4;
-  border-radius: 9px;
+  background: var(--button);
+  border: 1px solid var(--button-line);
+  border-radius: var(--button-radius);
   cursor: pointer;
 }
 
@@ -289,21 +270,21 @@ body.dragging * {
   width: 40%;
   height: 1px;
   margin: 10px auto;
-  background: rgb(0 0 0 / 14%);
+  background: rgb(var(--panel-ink-rgb) / 14%);
 }
 
 .gg-screen-name {
   margin: 0 0 8px;
-  color: rgb(0 0 0 / 55%);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: rgb(var(--panel-ink-rgb) / 55%);
+  font-family: var(--font-fine);
   font-size: 0.82rem;
   text-align: center;
 }
 
 .primary-button {
-  color: white !important;
-  background: var(--felt) !important;
-  border-color: var(--felt-dark) !important;
+  color: var(--on-accent) !important;
+  background: var(--accent) !important;
+  border-color: var(--accent-dark) !important;
 }
 
 .rules-copy p:first-child {
@@ -322,9 +303,9 @@ body.dragging * {
   gap: 12px;
   min-height: 46px;
   padding: 10px 14px;
-  background: #f1ecdf;
-  border: 1px solid #ddd5c4;
-  border-radius: 9px;
+  background: var(--button);
+  border: 1px solid var(--button-line);
+  border-radius: var(--button-radius);
   cursor: pointer;
 }
 
@@ -338,7 +319,7 @@ body.dragging * {
   width: 124px;
   height: 220px;
   margin: 0 auto;
-  border: 3px solid #a99f8c;
+  border: 3px solid var(--outline);
   border-radius: 18px;
 }
 
@@ -350,7 +331,7 @@ body.dragging * {
   left: 50%;
   width: 28px;
   height: 4px;
-  background: #a99f8c;
+  background: var(--outline);
   border-radius: 2px;
   transform: translateX(-50%);
 }
@@ -359,21 +340,21 @@ body.dragging * {
   position: absolute;
   width: 34px;
   height: 48px;
-  background: #ddd5c4;
+  background: var(--deck-spot);
   border-radius: 5px;
   cursor: pointer;
 }
 
 .deck-corner:hover {
-  background: #cfc6b3;
+  background: var(--spot-hover);
 }
 
 .deck-corner:has(:checked) {
-  background: var(--felt);
+  background: var(--accent);
 }
 
 .deck-corner:has(:focus-visible) {
-  outline: 2px solid var(--felt);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 

@@ -4,7 +4,7 @@
     python3 scripts/build_sw.py _site "$GITHUB_SHA"   # deploy: rewrites _site/sw.js
 
 serve.py imports render_sw() to do the same on the fly for local testing. The
-precache list is every file the browser can load (pages, scripts, styles, icons), so
+precache list is every file the browser can load (pages, scripts, styles, fonts, icons), so
 a new file is picked up without anyone remembering to list it.
 """
 
@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-PRECACHE_EXTENSIONS = {".html", ".css", ".js", ".webmanifest", ".png", ".svg"}
+PRECACHE_EXTENSIONS = {".html", ".css", ".js", ".webmanifest", ".png", ".svg", ".woff2"}
 # Never shipped, or not part of the app: dotfiles, _site / _email-preview, tooling.
 # Top level only: lib/vendor/supabase is the client library and must be cached.
 SKIP_TOP_DIRS = {"supabase", "scripts", "certs", "node_modules"}

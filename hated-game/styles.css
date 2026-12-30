@@ -77,7 +77,7 @@ main[data-deck-position="upper-right"] .foundation-zone {
   display: block;
   min-height: 20px;
   margin-bottom: 5px;
-  color: rgb(255 255 255 / 68%);
+  color: rgb(var(--on-table-rgb) / 68%);
   font-size: clamp(0.65rem, 1.8vw, 0.78rem);
   letter-spacing: 0.04em;
   text-align: center;
@@ -91,7 +91,7 @@ main[data-deck-position="upper-right"] .foundation-zone {
   width: var(--card-width);
   height: var(--card-height);
   padding: 0;
-  border-radius: clamp(5px, 1.2vw, 9px);
+  border-radius: var(--card-radius);
 }
 
 .card-slot {
@@ -116,8 +116,8 @@ main[data-deck-position="upper-right"] .foundation-zone {
   display: grid;
   place-items: center;
   content: attr(data-suit);
-  color: rgb(255 255 255 / 18%);
-  font-family: Georgia, "Times New Roman", serif;
+  color: rgb(var(--on-table-rgb) / 18%);
+  font-family: var(--font-card);
   font-size: calc(var(--card-width) * 0.58);
   font-weight: 700;
   line-height: 1;
@@ -129,8 +129,8 @@ main[data-deck-position="upper-right"] .foundation-zone {
      but sit high enough that tall ranks (Q) clear the suit watermark. */
   top: calc(7% + 2px);
   left: calc(10% + 5px);
-  color: rgb(255 255 255 / 18%);
-  font-family: Georgia, "Times New Roman", serif;
+  color: rgb(var(--on-table-rgb) / 18%);
+  font-family: var(--font-card);
   font-size: var(--corner-font-size);
   font-weight: 700;
   line-height: 1;
@@ -144,29 +144,10 @@ main[data-deck-position="upper-right"] .foundation-zone {
   flex-direction: row;
   align-items: baseline;
   gap: 0.12em;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-card);
   font-size: var(--corner-font-size);
   font-weight: 700;
   line-height: 1;
-}
-
-.card-back {
-  background-color: #173e78;
-  background-image:
-    linear-gradient(30deg, #315b98 12%, transparent 12.5%, transparent 87%, #315b98 87.5%),
-    linear-gradient(150deg, #315b98 12%, transparent 12.5%, transparent 87%, #315b98 87.5%),
-    linear-gradient(30deg, #315b98 12%, transparent 12.5%, transparent 87%, #315b98 87.5%),
-    linear-gradient(150deg, #315b98 12%, transparent 12.5%, transparent 87%, #315b98 87.5%);
-  background-position:
-    0 0,
-    0 0,
-    12px 21px,
-    12px 21px;
-  background-size: 24px 42px;
-  border: 4px solid #f3e9d5;
-  box-shadow:
-    inset 0 0 0 2px #173e78,
-    0 3px 7px rgb(0 0 0 / 24%);
 }
 
 .selected {
@@ -183,10 +164,10 @@ main[data-deck-position="upper-right"] .foundation-zone {
   z-index: 2;
   min-width: 22px;
   padding: 2px 5px;
-  color: white;
+  color: var(--on-badge);
   font-size: clamp(0.69rem, calc(var(--card-width) * 0.09), 0.9rem);
   font-weight: 700;
-  background: rgb(0 0 0 / 64%);
+  background: var(--badge);
   border-radius: 10px;
 }
 
@@ -231,7 +212,7 @@ main[data-deck-position="upper-right"] .foundation-zone {
   padding: 0;
   background: transparent;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--button-radius);
   cursor: pointer;
   touch-action: none;
 }
@@ -247,9 +228,9 @@ main[data-deck-position="upper-right"] .foundation-zone {
   width: calc(var(--card-width) - 4px);
   height: calc(var(--card-height) - 4px);
   content: "";
-  background: rgb(0 0 0 / 9%);
-  border: 2px dashed rgb(255 255 255 / 18%);
-  border-radius: clamp(4px, 1.1vw, 8px);
+  background: rgb(var(--shade-rgb) / 9%);
+  border: 2px dashed rgb(var(--on-table-rgb) / 18%);
+  border-radius: var(--slot-radius);
 }
 
 .tableau-pile .playing-card {
@@ -334,7 +315,6 @@ main[data-deck-position="upper-right"] .foundation-zone {
      seam): opaque, so the white cards stacked behind can't peek through as
      slivers in the overlap bands. No geometry changes — the card never moves,
      so nothing wiggles when the drag starts or ends. */
-  border-color: #93b0a1;
   border-color: color-mix(in srgb, #ffffff 48%, var(--felt));
 }
 
@@ -343,7 +323,6 @@ main[data-deck-position="upper-right"] .foundation-zone {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: rgb(24 86 61 / 0.52);
   background: color-mix(in srgb, transparent 48%, var(--felt));
   pointer-events: none;
 }
@@ -373,7 +352,7 @@ body.dragging * {
   grid-area: status;
   min-height: 22px;
   margin: 16px 0 0;
-  color: rgb(255 255 255 / 76%);
+  color: rgb(var(--on-table-rgb) / 76%);
   font-size: 0.83rem;
   text-align: center;
 }
@@ -388,7 +367,7 @@ main[data-deck-position="lower-right"] .pile-group {
   right: 10px;
   bottom: max(8px, env(safe-area-inset-bottom));
   z-index: 50;
-  color: rgb(255 255 255 / 38%);
+  color: rgb(var(--on-table-rgb) / 38%);
   font-size: 0.67rem;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -401,7 +380,7 @@ main[data-deck-position="lower-right"] .pile-group {
   position: fixed;
   inset: 0;
   z-index: 800;
-  background: rgb(4 24 17 / 62%);
+  background: rgb(var(--scrim-rgb) / 62%);
   border: 0;
   cursor: pointer;
 }
@@ -416,8 +395,8 @@ main[data-deck-position="lower-right"] .pile-group {
   flex-direction: column;
   width: min(320px, calc(100% - 48px));
   padding: 0 var(--menu-drawer-inline) max(22px, env(safe-area-inset-bottom));
-  color: var(--ink);
-  background: #fffdf8;
+  color: var(--panel-ink);
+  background: var(--panel);
   box-shadow: 4px 0 18px rgb(0 0 0 / 22%);
   transform: translateX(-105%);
   visibility: hidden;
@@ -438,14 +417,14 @@ main[data-deck-position="lower-right"] .pile-group {
 .primary-button {
   min-height: 46px;
   padding: 10px 16px;
-  color: var(--ink);
+  color: var(--panel-ink);
   font: inherit;
   font-weight: 650;
   text-align: center;
   text-decoration: none;
-  background: #f1ecdf;
-  border: 1px solid #ddd5c4;
-  border-radius: 9px;
+  background: var(--button);
+  border: 1px solid var(--button-line);
+  border-radius: var(--button-radius);
   cursor: pointer;
 }
 
@@ -453,21 +432,21 @@ main[data-deck-position="lower-right"] .pile-group {
   width: 40%;
   height: 1px;
   margin: 10px auto;
-  background: rgb(0 0 0 / 14%);
+  background: rgb(var(--panel-ink-rgb) / 14%);
 }
 
 .gg-screen-name {
   margin: 0 0 8px;
-  color: rgb(0 0 0 / 55%);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: rgb(var(--panel-ink-rgb) / 55%);
+  font-family: var(--font-fine);
   font-size: 0.82rem;
   text-align: center;
 }
 
 .primary-button {
-  color: white !important;
-  background: var(--felt) !important;
-  border-color: var(--felt-dark) !important;
+  color: var(--on-accent) !important;
+  background: var(--accent) !important;
+  border-color: var(--accent-dark) !important;
 }
 
 .rules-copy p:first-child {
@@ -486,9 +465,9 @@ main[data-deck-position="lower-right"] .pile-group {
   gap: 12px;
   min-height: 46px;
   padding: 10px 14px;
-  background: #f1ecdf;
-  border: 1px solid #ddd5c4;
-  border-radius: 9px;
+  background: var(--button);
+  border: 1px solid var(--button-line);
+  border-radius: var(--button-radius);
   cursor: pointer;
 }
 
@@ -502,7 +481,7 @@ main[data-deck-position="lower-right"] .pile-group {
   width: 124px;
   height: 220px;
   margin: 0 auto;
-  border: 3px solid #a99f8c;
+  border: 3px solid var(--outline);
   border-radius: 18px;
 }
 
@@ -514,7 +493,7 @@ main[data-deck-position="lower-right"] .pile-group {
   left: 50%;
   width: 28px;
   height: 4px;
-  background: #a99f8c;
+  background: var(--outline);
   border-radius: 2px;
   transform: translateX(-50%);
 }
@@ -523,21 +502,21 @@ main[data-deck-position="lower-right"] .pile-group {
   position: absolute;
   width: 34px;
   height: 48px;
-  background: #ddd5c4;
+  background: var(--deck-spot);
   border-radius: 5px;
   cursor: pointer;
 }
 
 .deck-corner:hover {
-  background: #cfc6b3;
+  background: var(--spot-hover);
 }
 
 .deck-corner:has(:checked) {
-  background: var(--felt);
+  background: var(--accent);
 }
 
 .deck-corner:has(:focus-visible) {
-  outline: 2px solid var(--felt);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -567,8 +546,8 @@ main[data-deck-position="lower-right"] .pile-group {
   position: fixed;
   inset: 0;
   z-index: 900;
-  color: white;
-  background: rgb(8 48 34 / 58%);
+  color: var(--on-table);
+  background: rgb(var(--peek-rgb) / 58%);
   cursor: zoom-out;
   contain: paint;
 }
@@ -616,7 +595,7 @@ main[data-deck-position="lower-right"] .pile-group {
   height: var(--card-height);
   background: var(--cream);
   box-shadow: none;
-  border-color: rgb(0 0 0 / 22%);
+  border-color: var(--card-line);
   cursor: default;
   touch-action: pan-y;
   transition: none;
@@ -632,7 +611,7 @@ main[data-deck-position="lower-right"] .pile-group {
   right: 0;
   bottom: max(10px, env(safe-area-inset-bottom));
   left: 0;
-  color: rgb(255 255 255 / 70%);
+  color: rgb(var(--on-table-rgb) / 70%);
   font-size: 0.78rem;
   letter-spacing: 0.03em;
   text-align: center;

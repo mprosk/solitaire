@@ -297,7 +297,7 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     const group = state.lastGroup;
     elements.lastGroup.innerHTML = group
       ? `<span class="last-group-label">Last group</span>${group
-          .map((card) => `<span class="mini-card ${SUITS[card.suit].color}">${RANKS[card.rank]}${SUITS[card.suit].symbol}</span>`)
+          .map((card) => `<span class="mini-card ${SUITS[card.suit].color} suit-${SUITS[card.suit].name}">${RANKS[card.rank]}<span class="pip">${SUITS[card.suit].symbol}</span></span>`)
           .join("")}<span class="last-group-total">= ${group.reduce((total, card) => total + cardValue(card), 0)}</span>`
       : "";
     elements.lastGroup.setAttribute(

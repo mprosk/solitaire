@@ -1,0 +1,355 @@
+/*
+ * Slate: flat, dark and quiet. No felt, no shadows, one accent color for the red suits and
+ * the card backs, and everything you press along the bottom edge.
+ */
+
+@font-face {
+  font-family: "Rubik";
+  src: url("../fonts/rubik.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+[data-theme="slate"] {
+  color-scheme: dark;
+  --slate-accent: #ff7676;
+  --slate-bg: #2d2d2d;
+  --slate-card: #444444;
+  --slate-text: #efefef;
+  --slate-text-rgb: 239 239 239;
+
+  --felt: var(--slate-bg);
+  --felt-dark: #262626;
+  --felt-light: #383838;
+  --table: var(--slate-bg);
+  --on-table: var(--slate-text);
+  --on-table-rgb: var(--slate-text-rgb);
+  --topbar: transparent;
+  --topbar-shadow: none;
+  --bar: var(--slate-bg);
+  --scrim-rgb: 14 14 14;
+  --peek-rgb: 24 24 24;
+  --gold: #ffffff;
+  --gold-rgb: 255 255 255;
+
+  --accent: var(--slate-accent);
+  --accent-dark: var(--slate-accent);
+  --accent-light: color-mix(in srgb, var(--slate-accent) 84%, white);
+  --accent-soft: color-mix(in srgb, var(--slate-accent) 18%, var(--panel));
+  --accent-off: #6a6a6a;
+  --on-accent: #241a1a;
+  --danger: #ff7676;
+  --danger-dark: #ff7676;
+  --danger-hover: #ff9090;
+
+  --panel: #373737;
+  --panel-alt: #424242;
+  --panel-head: #4a4a4a;
+  --panel-line: #4a4a4a;
+  --panel-ink: var(--slate-text);
+  --panel-ink-rgb: var(--slate-text-rgb);
+  --panel-mute: #b9b9b9;
+  --field: #2b2b2b;
+  --button: #474747;
+  --button-hover: #525252;
+  --button-line: transparent;
+  --button-on: #595959;
+  --button-on-hover: #616161;
+  --button-on-line: var(--slate-accent);
+  --outline: #8a8a8a;
+  --deck-spot: rgb(var(--slate-text-rgb) / 24%);
+  --spot-hover: rgb(var(--slate-text-rgb) / 36%);
+  --toggle-off: #5c5c5c;
+
+  --cream: var(--slate-card);
+  --ink: var(--slate-text);
+  --ink-rgb: var(--slate-text-rgb);
+  --ink-accent: var(--slate-accent);
+  --red: var(--slate-accent);
+
+  --card-face: var(--slate-card);
+  --card-face-royal: #505050;
+  --card-line: transparent;
+  --card-line-royal: transparent;
+  --card-shadow: none;
+  --card-radius: clamp(5px, 1.6vw, 9px);
+  --slot-radius: var(--card-radius);
+  --clubs-four: #8fd9a0;
+  --diamonds-four: #83bcff;
+
+  --back: var(--slate-accent);
+  --back-image: none;
+  --back-line: 0;
+  --back-inset: 0 0 transparent;
+  --back-shadow: 0 0 transparent;
+  --badge: transparent;
+  --on-badge: #2d2020;
+
+  --deal: var(--slate-accent);
+  --deal-dark: var(--slate-accent);
+
+  --font-title: "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-card: "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-picker: "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-fine: "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --button-radius: 10px;
+}
+
+[data-theme="slate"][data-x-accent="amber"] {
+  --slate-accent: #ffb84d;
+}
+
+[data-theme="slate"][data-x-accent="mint"] {
+  --slate-accent: #5fd6a8;
+}
+
+[data-theme="slate"][data-x-accent="sky"] {
+  --slate-accent: #6db8ff;
+}
+
+[data-theme="slate"][data-x-accent="violet"] {
+  --slate-accent: #b79bff;
+}
+
+/* When the accent is the color a fourth suit would be, that suit moves over. */
+[data-theme="slate"][data-x-accent="mint"] {
+  --clubs-four: #ffc46b;
+}
+
+[data-theme="slate"][data-x-accent="sky"] {
+  --diamonds-four: #ff9c8a;
+}
+
+[data-theme="slate"][data-x-shade="black"] {
+  --slate-bg: #000000;
+  --slate-card: #202022;
+  --felt-dark: #000000;
+  --felt-light: #161616;
+  --panel: #161617;
+  --panel-alt: #242426;
+  --panel-head: #2a2a2c;
+  --panel-line: #2c2c2e;
+  --field: #000000;
+  --button: #29292b;
+  --button-hover: #343437;
+  --button-on: #3a3a3d;
+  --button-on-hover: #434346;
+  --card-face-royal: #2c2c30;
+  --peek-rgb: 0 0 0;
+}
+
+[data-theme="slate"][data-x-shade="paper"] {
+  color-scheme: light;
+  --slate-accent: #d64545;
+  --slate-bg: #ecebe8;
+  --slate-card: #ffffff;
+  --slate-text: #2b2b2b;
+  --slate-text-rgb: 43 43 43;
+  --felt-dark: #dedcd7;
+  --felt-light: #f6f5f3;
+  --scrim-rgb: 60 58 54;
+  --peek-rgb: 236 235 232;
+  --gold: #2b2b2b;
+  --gold-rgb: 43 43 43;
+  --accent-light: color-mix(in srgb, var(--slate-accent) 84%, black);
+  --accent-off: #b9b6b0;
+  --on-accent: #ffffff;
+  --on-badge: #ffffff;
+  --danger: #c23b3b;
+  --danger-dark: #c23b3b;
+  --danger-hover: #a93131;
+  --panel: #ffffff;
+  --panel-alt: #f3f2ef;
+  --panel-head: #eceae6;
+  --panel-line: #e6e4df;
+  --panel-mute: #66635e;
+  --field: #ffffff;
+  --button: #f0efec;
+  --button-hover: #e6e4e0;
+  --button-on: #e0ded9;
+  --button-on-hover: #d8d5cf;
+  --outline: #a8a49c;
+  --toggle-off: #cfccc5;
+  --card-face-royal: #fff6ea;
+  --clubs-four: #1b7a43;
+  --diamonds-four: #1f5fb0;
+}
+
+[data-theme="slate"][data-x-shade="paper"][data-x-accent="amber"] {
+  --slate-accent: #b36b00;
+}
+
+[data-theme="slate"][data-x-shade="paper"][data-x-accent="mint"] {
+  --slate-accent: #0f805c;
+  --clubs-four: #b36b00;
+}
+
+[data-theme="slate"][data-x-shade="paper"][data-x-accent="sky"] {
+  --slate-accent: #1f6fc0;
+  --diamonds-four: #c2462f;
+}
+
+[data-theme="slate"][data-x-shade="paper"][data-x-accent="violet"] {
+  --slate-accent: #6b4bc4;
+}
+
+/* In a game the score is all the top of the screen says. */
+:root[data-theme="slate"] .topbar {
+  border-bottom: 0;
+}
+
+:root[data-theme="slate"] .topbar:has(.score) {
+  grid-template-columns: 44px 1fr 44px;
+}
+
+:root[data-theme="slate"] .topbar:has(.score) h1 {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:root[data-theme="slate"] .score {
+  align-items: center;
+  justify-self: center;
+  background: none;
+  border: 0;
+}
+
+:root[data-theme="slate"] .score > span:first-child {
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[data-theme="slate"] .score strong {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+:root[data-theme="slate"] .score ~ .palette-button {
+  display: grid;
+}
+
+:root[data-theme="slate"] .quick-bar {
+  border-top: 0;
+}
+
+:root[data-theme="slate"] .quick-bar svg {
+  width: 27px;
+  height: 27px;
+}
+
+:root[data-theme="slate"] .quick-bar span {
+  color: rgb(var(--on-table-rgb) / 62%);
+  font-weight: 400;
+}
+
+/* Spots are a shade of the table, not an outline on it. */
+:root[data-theme="slate"] .card-slot::before,
+:root[data-theme="slate"] .tableau-pile::before,
+:root[data-theme="slate"] .suit-column.is-empty::before {
+  background: rgb(var(--on-table-rgb) / 5%);
+  border-color: transparent;
+}
+
+:root[data-theme="slate"] .cross-pile.is-empty::before,
+:root[data-theme="slate"] .empty-column.is-cheat::before {
+  border-color: rgb(var(--on-table-rgb) / 45%);
+}
+
+/* A deck is a block of color with its count in the middle. */
+:root[data-theme="slate"] .card-back > .stock-count {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  font-size: clamp(0.8rem, calc(var(--card-width) * 0.24), 1.3rem);
+  font-weight: 500;
+}
+
+/* Face-down cards in a column show as a pill above it. */
+:root[data-theme="slate"] .down-pile > .stock-count {
+  inset: 0 0 auto;
+  height: calc(var(--card-height) * 0.17);
+  font-size: clamp(0.62rem, calc(var(--card-width) * 0.2), 0.9rem);
+}
+
+:root[data-theme="slate"] :is(.pile-count, .stack-count) {
+  color: var(--slate-text);
+  background: rgb(var(--slate-text-rgb) / 16%);
+}
+
+/* A centered face leaves the corner free for the count. */
+:root[data-theme="slate"][data-x-face="center"] .card-slot :is(.pile-count, .stack-count) {
+  top: 3px;
+  bottom: auto;
+  left: 3px;
+  min-width: 0;
+  padding: 1px 4px;
+  font-size: clamp(0.55rem, calc(var(--card-width) * 0.17), 0.8rem);
+  font-weight: 500;
+  background: none;
+  opacity: 0.7;
+}
+
+:root[data-theme="slate"] .playing-card .corner {
+  font-weight: 500;
+}
+
+/* A covered card's rank and suit sit side by side in the middle of the strip that shows. */
+:root[data-theme="slate"][data-x-face="center"]
+  :is(.column-card, .pile-card, .suit-column, .tableau-pile, .waste-card-wrap)
+  > .playing-card
+  .corner {
+  right: 0;
+  left: 0;
+  justify-content: center;
+}
+
+/* With no shadows, stacked cards need an edge between them. */
+:root[data-theme="slate"]
+  :is(.column-card, .pile-card, .suit-column, .tableau-pile, .waste-card-wrap, .pyramid-cell, #waste, .row-preview-card)
+  > .playing-card {
+  box-shadow: 0 -1px 0 1px var(--slate-bg);
+}
+
+:root[data-theme="slate"] .playing-card.is-blocked {
+  filter: opacity(1) brightness(0.8);
+}
+
+:root[data-theme="slate"] .stack.is-stacked > .playing-card {
+  box-shadow:
+    2px 3px 0 0 var(--slate-bg),
+    4px 5px 0 0 rgb(var(--slate-text-rgb) / 28%);
+}
+
+:root[data-theme="slate"] .game-link {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:root[data-theme="slate"] .game-icon {
+  filter: grayscale(1) contrast(0.9);
+  opacity: 0.85;
+}
+
+:root[data-theme="slate"] :is(.game-meta, .sk-card-meta) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Board within thumb's reach: tall phones have the room to start the board lower. */
+@media (orientation: portrait) and (min-height: 700px) {
+  :root[data-theme="slate"][data-x-reach="on"]:has(.score) {
+    --head-room: 110px;
+  }
+
+  :root[data-theme="slate"][data-x-reach="on"] .topbar:has(.score) {
+    margin-bottom: var(--head-room);
+  }
+}

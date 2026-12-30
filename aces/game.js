@@ -326,8 +326,10 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     if (length < 2) return roomy;
     const lowerDeck = elements.board.dataset.deckPosition.startsWith("lower");
     const top = elements.piles.getBoundingClientRect().top + window.scrollY;
+    // A theme's bar along the bottom of the screen (lib/theme-base.css).
+    const bar = parseFloat(getComputedStyle(elements.board).getPropertyValue("--bar-height")) || 0;
     // Status line and margins under the piles, and the deck too when it sits below.
-    const below = 70 + (lowerDeck ? cardHeight + 40 : 0);
+    const below = bar + 70 + (lowerDeck ? cardHeight + 40 : 0);
     const room = window.innerHeight - top - below - cardHeight;
     const fit = room / (length - 1);
     const readable = Math.max(18, cardWidth * 0.36);

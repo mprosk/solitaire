@@ -1,0 +1,265 @@
+/*
+ * Atomic: game night, 1957. Flat color, boomerangs on the laminate, a spot of mustard
+ * behind every suit and starbursts on the backs.
+ */
+
+@font-face {
+  font-family: "Righteous";
+  src: url("../fonts/righteous.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Josefin Sans";
+  src: url("../fonts/josefin-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+[data-theme="atomic"] {
+  --main: #1f7f81;
+  --main-dark: #135557;
+  --main-light: #2f9c9d;
+  --main-deep-rgb: 9 48 50;
+  --pop: #f2b632;
+  --pop-rgb: 242 182 50;
+  --spot: #f6d27c;
+  --paper: #fbf3df;
+  --char: #26302f;
+
+  --felt: var(--main);
+  --felt-dark: var(--main-dark);
+  --felt-light: var(--main-light);
+  --table: var(--main);
+  --topbar: var(--main-dark);
+  --topbar-shadow: none;
+  --bar: var(--main-dark);
+  --scrim-rgb: var(--main-deep-rgb);
+  --peek-rgb: var(--main-deep-rgb);
+  --gold: #ffd35c;
+  --gold-rgb: 255 211 92;
+
+  --accent-soft: #f7e3b4;
+  --accent-off: #a9b8b0;
+  --danger: #c9432b;
+  --danger-dark: #a33420;
+  --danger-hover: #b23a24;
+
+  --panel: var(--paper);
+  --panel-alt: #f5e8c9;
+  --panel-head: #f3e0b4;
+  --panel-line: #e8d8b2;
+  --panel-ink: var(--char);
+  --panel-ink-rgb: 38 48 47;
+  --panel-accent: var(--main-dark);
+  --panel-link: var(--main-dark);
+  --field: #fffaf0;
+  --button: #f3e4c0;
+  --button-hover: #efdaab;
+  --button-line: #dcc58f;
+  --button-on: #f3d58d;
+  --button-on-hover: #f0cd79;
+  --button-on-line: #cf9d2c;
+  --outline: #a58c55;
+  --spot-hover: #cdb26f;
+  --toggle-off: #d5c49a;
+
+  --cream: var(--paper);
+  --ink: var(--char);
+  --ink-rgb: 38 48 47;
+  --red: #cf4327;
+  --clubs-four: #3d7a2e;
+  --diamonds-four: #1c6e9c;
+
+  /* The mustard spot the suit sits on. */
+  --card-face: radial-gradient(circle at 74% 76%, var(--spot) 0 29%, transparent 30%), var(--paper);
+  --card-face-royal: radial-gradient(circle at 74% 76%, var(--pop) 0 29%, transparent 30%), #f7e6bd;
+  --card-line: rgb(38 48 47 / 22%);
+  --card-line-royal: var(--pop);
+  --card-shadow: 0 2px 0 rgb(var(--main-deep-rgb) / 45%);
+  --card-radius: clamp(6px, 1.7vw, 13px);
+  --slot-radius: clamp(5px, 1.5vw, 12px);
+
+  --pip-spades: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 3l41 47a23 23 0 0 1-34 27l7 20H36l7-20A23 23 0 0 1 9 50z'/></svg>");
+  --pip-hearts: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 97L9 50a25 25 0 0 1 41-28 25 25 0 0 1 41 28z'/></svg>");
+  --pip-clubs: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='25' r='22'/><circle cx='25' cy='57' r='22'/><circle cx='75' cy='57' r='22'/><path d='M50 40l14 57H36z'/></svg>");
+  --pip-diamonds: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 2q10 34 40 48-30 14-40 48-10-34-40-48Q40 36 50 2z'/></svg>");
+
+  --back: #d9622b;
+  --back-mark: var(--paper);
+  --back-image: none;
+  --back-line: 3px solid var(--paper);
+  --back-inset: 0 0 transparent;
+  --back-shadow: var(--card-shadow);
+  --back-mask-on: "";
+  --back-mask-inset: 0;
+  --back-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none' stroke='black' stroke-width='1.5'><path d='M30 6v48M6 30h48M13 13l34 34M47 13L13 47M20 8l20 44M40 8L20 52M8 20l44 20M8 40l44-20'/><g fill='black' stroke='none'><circle cx='30' cy='30' r='5'/><circle cx='30' cy='5' r='2.6'/><circle cx='30' cy='55' r='2.6'/><circle cx='5' cy='30' r='2.6'/><circle cx='55' cy='30' r='2.6'/><circle cx='12.5' cy='12.5' r='2'/><circle cx='47.5' cy='47.5' r='2'/><circle cx='47.5' cy='12.5' r='2'/><circle cx='12.5' cy='47.5' r='2'/></g></svg>") center / 34px;
+  --badge: var(--char);
+  --on-badge: var(--paper);
+
+  --deal: var(--pop);
+  --deal-dark: var(--pop);
+
+  --font-title: "Righteous", ui-rounded, system-ui, sans-serif;
+  --font-card: "Righteous", ui-rounded, system-ui, sans-serif;
+  --font-ui: "Josefin Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-picker: "Josefin Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-fine: "Josefin Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-radius: 999px;
+  --panel-radius: 20px;
+  --dialog-radius: 24px;
+}
+
+[data-theme="atomic"][data-x-palette="tangerine"] {
+  --main: #cf5c28;
+  --main-dark: #96401a;
+  --main-light: #e2733d;
+  --main-deep-rgb: 74 28 8;
+  --red: #c23a20;
+  --back: #1f7f81;
+}
+
+[data-theme="atomic"][data-x-palette="avocado"] {
+  --main: #6c7d33;
+  --main-dark: #4a5722;
+  --main-light: #84964a;
+  --main-deep-rgb: 36 44 14;
+  --back: #b8442a;
+}
+
+[data-theme="atomic"][data-x-palette="flamingo"] {
+  --main: #c4657a;
+  --main-dark: #8f4153;
+  --main-light: #d67f92;
+  --main-deep-rgb: 66 22 34;
+  --back: #1f7f81;
+}
+
+[data-theme="atomic"][data-x-back="harlequin"] {
+  --back-mask-on: none;
+  --back-image:
+    linear-gradient(58deg, var(--spot) 25%, transparent 25.5% 74.5%, var(--spot) 75%),
+    linear-gradient(-58deg, var(--spot) 25%, transparent 25.5% 74.5%, var(--spot) 75%);
+  --back-position: 50% 50%;
+  --back-size: 18px 29px;
+}
+
+[data-theme="atomic"][data-x-back="boomerang"] {
+  --back-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M8 26C8 10 22 4 30 6c4 1 3 6-1 7-8 1-12 6-12 14 0 5-9 5-9-1z'/><path d='M52 34c0 16-14 22-22 20-4-1-3-6 1-7 8-1 12-6 12-14 0-5 9-5 9 1z'/><circle cx='30' cy='30' r='3.5'/><circle cx='49' cy='11' r='3.5'/><circle cx='11' cy='49' r='3.5'/></svg>") center / 34px;
+}
+
+/* Righteous comes in one weight; don't let the browser smear a bold. */
+:root[data-theme="atomic"] {
+  font-synthesis: none;
+}
+
+/* Boomerangs scattered on the tabletop. */
+:root[data-theme="atomic"] body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'><path d='M28 74c0-30 26-42 42-38 8 2 6 12-2 14-16 2-22 12-22 26 0 10-18 10-18-2z'/><path d='M212 168c0 30-26 42-42 38-8-2-6-12 2-14 16-2 22-12 22-26 0-10 18-10 18 2z'/><path d='M168 26v36M150 44h36M155 31l26 26M181 31l-26 26M58 168v28M44 182h28M48 172l20 20M68 172l-20 20'/><circle cx='118' cy='120' r='5'/><circle cx='104' cy='204' r='3'/><circle cx='222' cy='92' r='3'/></svg>") 0 0 / 210px;
+  opacity: 0.13;
+  pointer-events: none;
+}
+
+:root[data-theme="atomic"] :is(.topbar, .leaderboard-page-topbar) {
+  border-bottom: 4px solid var(--pop);
+}
+
+:root[data-theme="atomic"] :is(h1, .leaderboard-page-topbar h2) {
+  color: var(--spot);
+  font-weight: 400;
+}
+
+:root[data-theme="atomic"] :is(.dialog-heading h2, .result-dialog h2, .game-name) {
+  font-family: var(--font-title);
+  font-weight: 400;
+}
+
+/* Josefin's letters ride high in their line. */
+:root[data-theme="atomic"]
+  :is(.menu-actions button, .menu-link, .primary-button, .result-actions button, .result-leaderboard, .gg-secondary, .sk-button, .sk-chip) {
+  padding-top: 13px;
+}
+
+:root[data-theme="atomic"] .score {
+  color: var(--char);
+  background: var(--pop);
+  border: 0;
+}
+
+:root[data-theme="atomic"] .score strong {
+  color: var(--char);
+  font-family: var(--font-title);
+  font-weight: 400;
+}
+
+:root[data-theme="atomic"] .board-new-game.primary-button {
+  color: var(--char) !important;
+}
+
+:root[data-theme="atomic"] .status {
+  color: rgb(var(--on-table-rgb) / 92%);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+:root[data-theme="atomic"] .playing-card .corner {
+  font-weight: 400;
+}
+
+:root[data-theme="atomic"] .playing-card .corner .pip {
+  width: 0.62em;
+  height: 0.62em;
+}
+
+:root[data-theme="atomic"] .playing-card .suit-large {
+  right: auto;
+  bottom: auto;
+  top: 76%;
+  left: 74%;
+  font-size: calc(var(--card-width) * 0.46);
+  transform: translate(-50%, -50%);
+}
+
+/* A covered card shows only its edge: no spot to peek out from under the next one. */
+:root[data-theme="atomic"] .playing-card:is(.is-covered, :has(~ .playing-card)):not(.card-back) {
+  background: var(--paper);
+}
+
+:root[data-theme="atomic"] .card-slot::before {
+  /* Solid, so the pattern doesn't run through the slot's suit. */
+  background: color-mix(in srgb, var(--main) 82%, rgb(var(--main-deep-rgb)));
+  border-color: rgb(var(--on-table-rgb) / 26%);
+}
+
+:root[data-theme="atomic"] .quick-bar {
+  border-top: 4px solid var(--pop);
+}
+
+:root[data-theme="atomic"] .quick-bar button {
+  font-weight: 700;
+}
+
+:root[data-theme="atomic"] .game-link {
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgb(var(--main-deep-rgb) / 45%);
+}
+
+:root[data-theme="atomic"] .game-icon {
+  border-radius: 50%;
+}
+
+:root[data-theme="atomic"] .game-meta {
+  padding: 8px 14px 5px;
+  color: var(--char);
+  background: var(--pop);
+  border-radius: 999px;
+}
+
+:root[data-theme="atomic"] .menu-drawer {
+  border-right: 6px solid var(--pop);
+}

@@ -20,7 +20,10 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="lib/theme-base.css" />
     <link rel="stylesheet" href="styles.css" />
+    <!-- Puts the player's theme on the page before it paints. After the stylesheets it overrides. -->
+    <script src="lib/theme.js"></script>
     <link rel="prefetch" href="./lib/game-base.css" as="style" />
     <link rel="prefetch" href="./lib/game-shell.js" as="script" />
     <link rel="prefetch" href="./lib/cards.js" as="script" />
@@ -68,7 +71,7 @@
         width: 40%;
         margin: 6px auto;
         border: 0;
-        border-top: 1px solid rgba(255, 255, 255, 0.28);
+        border-top: 1px solid rgb(var(--on-table-rgb, 255 255 255) / 28%);
       }
       .game-link {
         display: flex;
@@ -76,11 +79,11 @@
         justify-content: space-between;
         gap: 12px;
         padding: 0.85rem 1.15rem 0.85rem 0.85rem;
-        color: #19201d;
+        color: var(--ink, #19201d);
         text-decoration: none;
-        background: #f7f1e5;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        border-radius: 14px;
+        background: var(--cream, #f7f1e5);
+        border: 1px solid rgb(var(--on-table-rgb, 255 255 255) / 18%);
+        border-radius: var(--panel-radius, 14px);
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
       }
       .game-link.is-disabled {
@@ -100,15 +103,15 @@
         flex-shrink: 0;
         border-radius: 10px;
         object-fit: cover;
-        background: #18563d;
+        background: var(--felt, #18563d);
       }
       .game-link .game-name {
         font-size: 1.15rem;
         font-weight: 600;
       }
       .game-link .game-meta {
-        color: #103d2c;
-        font-family: ui-sans-serif, system-ui, sans-serif;
+        color: var(--ink-accent, #103d2c);
+        font-family: var(--font-fine, ui-sans-serif, system-ui, sans-serif);
         font-size: 0.85rem;
         font-weight: 600;
         letter-spacing: 0.04em;
@@ -116,7 +119,7 @@
       }
       .lede {
         margin: 0 0 1.25rem;
-        color: rgba(255, 255, 255, 0.78);
+        color: rgb(var(--on-table-rgb, 255 255 255) / 78%);
         font-size: 1.05rem;
         text-align: center;
       }
@@ -316,6 +319,7 @@
         <h2>Menu</h2>
       </div>
       <div class="menu-actions">
+        <button id="show-themes" type="button">Themes</button>
         <button id="show-leaderboard" type="button">Leaderboard</button>
         <div class="menu-divider" aria-hidden="true"></div>
         <p class="gg-screen-name" data-gg-screen-name hidden></p>

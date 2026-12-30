@@ -294,7 +294,7 @@ import { createGameShell, clone, clearHintOutlines } from "../lib/game-shell.js"
     const cards = state.lastDiscard;
     elements.lastDiscard.innerHTML = cards
       ? `<span class="last-group-label">Last discard</span>${cards
-          .map((card) => `<span class="mini-card ${SUITS[card.suit].color}">${shortName(card)}</span>`)
+          .map((card) => `<span class="mini-card ${SUITS[card.suit].color} suit-${SUITS[card.suit].name}">${RANKS[card.rank]}<span class="pip">${SUITS[card.suit].symbol}</span></span>`)
           .join("")}`
       : "";
     elements.lastDiscard.setAttribute(

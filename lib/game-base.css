@@ -5,21 +5,11 @@
  */
 
 :root {
-  color-scheme: light;
-  --felt: #18563d;
-  --felt-dark: #103d2c;
-  --felt-light: #216d4e;
-  --cream: #f7f1e5;
-  --ink: #19201d;
-  --red: #b92f3d;
-  --gold: #e8c46b;
   --topbar-height: 64px;
   --topbar-inline: clamp(12px, 3vw, 28px);
   --menu-button-size: 42px;
   --menu-drawer-inline: 18px;
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
+  font-family: var(--font-ui);
 }
 
 * {
@@ -35,10 +25,8 @@ body {
   min-width: 320px;
   min-height: 100svh;
   margin: 0;
-  color: white;
-  background:
-    radial-gradient(circle at 50% -10%, var(--felt-light), transparent 52%),
-    var(--felt);
+  color: var(--on-table);
+  background: var(--table);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -58,16 +46,16 @@ button:focus-visible {
   align-items: center;
   min-height: var(--topbar-height);
   padding: 8px var(--topbar-inline);
-  background: rgb(8 37 26 / 58%);
-  border-bottom: 1px solid rgb(255 255 255 / 12%);
-  box-shadow: 0 2px 15px rgb(0 0 0 / 15%);
+  background: var(--topbar);
+  border-bottom: 1px solid rgb(var(--on-table-rgb) / 12%);
+  box-shadow: var(--topbar-shadow);
 }
 
 h1 {
   position: absolute;
   left: 50%;
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-title);
   font-size: clamp(1.25rem, 4vw, 1.8rem);
   font-weight: 600;
   letter-spacing: 0.015em;
@@ -80,7 +68,7 @@ h1 {
   width: var(--menu-button-size);
   height: var(--menu-button-size);
   padding: 0;
-  color: white;
+  color: var(--on-table);
   font-size: 1.65rem;
   line-height: 1;
   place-items: center;
@@ -91,7 +79,7 @@ h1 {
 }
 
 .icon-button:hover {
-  background: rgb(255 255 255 / 10%);
+  background: rgb(var(--on-table-rgb) / 10%);
 }
 
 .menu-glyph {
@@ -124,11 +112,11 @@ h1 {
 }
 
 .icon-button.dark {
-  color: var(--ink);
+  color: var(--panel-ink);
 }
 
 .icon-button.dark:hover {
-  background: rgb(0 0 0 / 7%);
+  background: rgb(var(--panel-ink-rgb) / 7%);
 }
 
 .score {
@@ -138,13 +126,13 @@ h1 {
   gap: 5px;
   min-height: 36px;
   padding: 6px 12px;
-  color: rgb(255 255 255 / 70%);
+  color: rgb(var(--on-table-rgb) / 70%);
   font-size: 0.72rem;
   line-height: 1;
   white-space: nowrap;
-  background: rgb(255 255 255 / 9%);
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: 999px;
+  background: rgb(var(--on-table-rgb) / 9%);
+  border: 1px solid rgb(var(--on-table-rgb) / 10%);
+  border-radius: var(--pill-radius);
 }
 
 .score > span:first-child {
@@ -155,7 +143,7 @@ h1 {
 }
 
 .score strong {
-  color: white;
+  color: var(--on-table);
   font-size: 1.08rem;
   line-height: 1;
 }
@@ -168,9 +156,9 @@ h1 {
   width: calc(var(--card-width) - 6px);
   height: calc(var(--card-height) - 6px);
   content: "";
-  background: rgb(0 0 0 / 9%);
-  border: 2px solid rgb(255 255 255 / 20%);
-  border-radius: clamp(4px, 1.1vw, 8px);
+  background: rgb(var(--shade-rgb) / 9%);
+  border: 2px solid rgb(var(--on-table-rgb) / 20%);
+  border-radius: var(--slot-radius);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -183,23 +171,19 @@ h1 {
 .playing-card {
   overflow: hidden;
   color: var(--ink);
-  background: linear-gradient(145deg, #fff 0%, var(--cream) 100%);
-  border: 1px solid rgb(0 0 0 / 18%);
-  box-shadow: 0 3px 7px rgb(0 0 0 / 24%);
+  background: var(--card-face);
+  border: 1px solid var(--card-line);
+  box-shadow: var(--card-shadow);
   cursor: pointer;
   touch-action: none;
   user-select: none;
-}
-
-.playing-card.red {
-  color: var(--red);
 }
 
 .playing-card .suit-large {
   position: absolute;
   right: 9%;
   bottom: 3%;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-card);
   font-size: calc(var(--card-width) * 0.58);
   line-height: 1;
 }
@@ -209,14 +193,14 @@ h1 {
   grid-area: newgame;
   min-width: 150px;
   margin: 18px auto 0;
-  color: #fff !important;
-  background: #315b98 !important;
-  border: 1px solid #173e78 !important;
+  color: var(--on-accent) !important;
+  background: var(--deal) !important;
+  border: 1px solid var(--deal-dark) !important;
   box-shadow: 0 6px 16px rgb(0 0 0 / 32%);
 }
 
 .board-new-game.primary-button:hover {
-  background: #173e78 !important;
+  background: var(--deal-dark) !important;
 }
 
 .board-new-game[hidden] {
@@ -224,7 +208,7 @@ h1 {
 }
 
 .build-info:focus-visible {
-  color: rgb(255 255 255 / 70%);
+  color: rgb(var(--on-table-rgb) / 70%);
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
@@ -241,7 +225,7 @@ h1 {
 .menu-actions button:hover,
 .menu-actions .menu-link:hover,
 .result-actions button:hover {
-  background: #e9e1d2;
+  background: var(--button-hover);
 }
 
 .menu-actions .menu-link {
@@ -256,15 +240,15 @@ h1 {
 }
 
 .gg-menu-auth .gg-login-btn {
-  color: #fff;
-  background: var(--felt);
-  border-color: var(--felt-dark);
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent-dark);
 }
 
 .gg-menu-auth .gg-logout-btn {
-  color: #fff;
-  background: var(--red);
-  border-color: #8f2430;
+  color: var(--on-accent);
+  background: var(--danger);
+  border-color: var(--danger-dark);
 }
 
 .gg-menu-auth .gg-login-btn[hidden],
@@ -280,15 +264,15 @@ h1 {
 dialog {
   width: min(calc(100% - 32px), 430px);
   padding: 22px;
-  color: var(--ink);
-  background: #fffdf8;
+  color: var(--panel-ink);
+  background: var(--panel);
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--dialog-radius);
   box-shadow: 0 20px 60px rgb(0 0 0 / 38%);
 }
 
 dialog::backdrop {
-  background: rgb(4 24 17 / 72%);
+  background: rgb(var(--scrim-rgb) / 72%);
 }
 
 .dialog-heading {
@@ -315,7 +299,7 @@ dialog::backdrop {
 .dialog-heading h2,
 .result-dialog h2 {
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-title);
   font-size: 1.65rem;
 }
 
@@ -338,22 +322,22 @@ dialog::backdrop {
 }
 
 .option-choice:hover {
-  background: #e9e1d2;
+  background: var(--button-hover);
 }
 
 .option-choice:has(:checked) {
-  background: #e4dbd0;
-  border-color: #c9bea6;
+  background: var(--button-on);
+  border-color: var(--button-on-line);
 }
 
 .option-choice:has(:checked):hover {
-  background: #ddd4c6;
+  background: var(--button-on-hover);
 }
 
 .option-choice input {
   width: 1.1em;
   height: 1.1em;
-  accent-color: var(--felt);
+  accent-color: var(--accent);
   flex-shrink: 0;
 }
 
@@ -376,7 +360,7 @@ dialog::backdrop {
 }
 
 .result-dialog p {
-  color: #4f5753;
+  color: var(--panel-mute);
   line-height: 1.45;
 }
 
